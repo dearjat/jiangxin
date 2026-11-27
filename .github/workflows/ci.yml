@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: ${{ matrix.os }} · Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.10", "3.x"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Audit bundled pages
+        run: python scripts/audit.py assets/showcase/index.html assets/templates/three-hero.html
+
+      - name: Screenshot smoke test
+        if: runner.os == 'Linux'
+        continue-on-error: true   # 云端字体和显卡与本机不同，截图体检只作参考，不阻断构建
+        run: node scripts/shoot.mjs assets/showcase/index.html --widths 390,1280 --both --out "$RUNNER_TEMP/shots"
+
+      - name: Install script (sh)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          sh install.sh "$RUNNER_TEMP/skills"
+          test -f "$RUNNER_TEMP/skills/jiangxin/SKILL.md"
+          test -f "$RUNNER_TEMP/skills/jiangxin/assets/js/kit.js"
+          ! sh install.sh "$RUNNER_TEMP/skills"
+          sh install.sh "$RUNNER_TEMP/skills" --force
+
+      - name: Install script (PowerShell)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./install.ps1 -Target "$env:RUNNER_TEMP\skills"
+          if (-not (Test-Path "$env:RUNNER_TEMP\skills\jiangxin\SKILL.md")) { throw "SKILL.md missing" }
+          ./install.ps1 -Target "$env:RUNNER_TEMP\skills" -Force

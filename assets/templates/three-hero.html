@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>釉色 — Three.js 首屏模板</title>
+<meta name="description" content="匠心 Three.js 首屏模板：环境光照、物理材质、顶点噪声形变、指针视差、离屏暂停与降级。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%2385b7b0'/%3E%3C/svg%3E">
+<!-- 改造指南：
+     1. 颜色只改 :root 里的 --stage-* 变量（亮暗各一套），脚本会自动读取；
+     2. 材质参数在脚本顶部 LOOK；形变幅度 AMP、速度 SPEED；
+     3. 文案改 .copy 里的内容；物件可以换成 GLTF 模型（见 references/three-d.md 配方④）。 -->
+<script>
+  (function () {
+    var d = document.documentElement;
+    try { var t = localStorage.getItem('jx-theme'); if (t) d.setAttribute('data-theme', t); } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/motion.css">
+<style>
+  :root {
+    --hue: 200;
+    --tint: 0.01;
+    --accent-h: 190;
+    --accent-c: 0.08;
+    --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, serif;
+    /* 舞台：背景渐变两端 + 物件釉色 + 釉面虹彩强度 */
+    --stage-top:    light-dark(oklch(0.97 0.012 200), oklch(0.2 0.02 230));
+    --stage-bottom: light-dark(oklch(0.9 0.03 190), oklch(0.12 0.015 240));
+    --stage-glaze:  light-dark(oklch(0.78 0.06 180), oklch(0.36 0.05 220));
+  }
+  html, body { height: 100%; }
+  body { background: linear-gradient(var(--stage-top), var(--stage-bottom)) fixed; }
+
+  .stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .no-webgl .stage { display: none; }
+  .no-webgl .hero::before {   /* 降级海报：一团柔光代替 3D 物件 */
+    content: ""; position: absolute; right: 8vw; top: 50%; width: min(52vw, 520px); aspect-ratio: 1; translate: 0 -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, oklch(1 0 0 / 0.9), var(--stage-glaze) 45%, transparent 72%);
+  }
+
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    align-items: end;
+    padding-block: 96px clamp(48px, 9vh, 112px);
+    pointer-events: none;
+  }
+  .copy { pointer-events: auto; max-width: 30em; }
+  .kicker { font-size: var(--step--1); letter-spacing: 0.14em; color: var(--fg-2); }
+  .title { margin-top: var(--space-s); font-size: var(--step-7); line-height: 1; letter-spacing: 0.04em; }
+  .lede { margin-top: var(--space-m); font-size: var(--step-1); color: var(--fg-2); max-width: 22em; }
+  .notes {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: var(--space-xl);
+    padding-block: var(--section);
+  }
+  .notes h2 { font-size: var(--step-2); margin-bottom: var(--space-xs); }
+  .notes p { color: var(--fg-2); }
+  .panel {
+    position: relative;
+    background: color-mix(in oklch, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line);
+  }
+</style>
+</head>
+<body>
+<canvas class="stage" aria-hidden="true"></canvas>
+
+<main>
+  <section class="container-wide hero" aria-labelledby="t">
+    <div class="copy">
+      <p class="kicker jx-in" style="--d: 200ms">Three.js 首屏模板</p>
+      <h1 class="title jx-in" id="t" style="--d: 320ms">釉色</h1>
+      <p class="lede jx-in" style="--d: 480ms">一团会呼吸的釉：环境光照让它有真实的反光，物理材质给它清漆与虹彩，顶点噪声让它缓慢起伏。移动指针，它会转向你。</p>
+    </div>
+  </section>
+  <div class="panel">
+    <section class="container notes">
+      <div><h2>光</h2><p>RoomEnvironment 生成环境贴图，零下载就有柔和的棚拍反光；再加一盏暖色主光和一盏冷色轮廓光。</p></div>
+      <div><h2>材</h2><p>MeshPhysicalMaterial：低粗糙度、满清漆、少量虹彩，像刚出窑的釉面。法线随形变重算，高光才会跟着起伏。</p></div>
+      <div><h2>度</h2><p>像素比封顶 2，离开视口或切到后台就停止渲染；减弱动效时只画一帧；不支持 WebGL 时显示柔光海报。</p></div>
+    </section>
+  </div>
+</main>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const LOOK = { roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.06, iridescence: 0.55, iridescenceIOR: 1.3 };
+const AMP = 0.15;      // 形变幅度：0.1 温润 · 0.15 呼吸 · 0.25 熔岩
+const SPEED = 0.18;    // 形变速度
+
+const root = document.documentElement;
+const canvas = document.querySelector('.stage');
+const hero = document.querySelector('.hero');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const small = Math.min(innerWidth, innerHeight) < 700;
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+} catch (e) {
+  root.classList.add('no-webgl');
+  throw e;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
+camera.position.set(0, 0.25, 6.2);
+
+const key = new THREE.DirectionalLight('#fff1dc', 1.6);
+key.position.set(2.5, 3, 2);
+const rim = new THREE.DirectionalLight('#bfe0ff', 2.2);
+rim.position.set(-3, 1.5, -2.5);
+scene.add(key, rim);
+
+/* CSS 颜色（任意格式）→ THREE.Color */
+const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+function cssColor(name) {
+  const el = document.createElement('i');
+  el.style.color = `var(${name})`;
+  document.body.appendChild(el);
+  const c = getComputedStyle(el).color;
+  el.remove();
+  probe.fillStyle = '#000';
+  probe.fillStyle = c;
+  probe.fillRect(0, 0, 1, 1);
+  const d = probe.getImageData(0, 0, 1, 1).data;
+  return new THREE.Color().setRGB(d[0] / 255, d[1] / 255, d[2] / 255, THREE.SRGBColorSpace);
+}
+
+const uniforms = { uTime: { value: 0 }, uAmp: { value: AMP } };
+const material = new THREE.MeshPhysicalMaterial({ color: cssColor('--stage-glaze'), ...LOOK, iridescenceThicknessRange: [120, 620] });
+
+/* 3D 单形噪声：Ian McEwan, Ashima Arts（MIT） */
+const NOISE = /* glsl */`
+vec3 jxMod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+vec4 jxMod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+vec4 jxPermute(vec4 x) { return jxMod289(((x * 34.0) + 10.0) * x); }
+vec4 jxTaylor(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+float jxSnoise(vec3 v) {
+  const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
+  const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+  vec3 i = floor(v + dot(v, C.yyy));
+  vec3 x0 = v - i + dot(i, C.xxx);
+  vec3 g = step(x0.yzx, x0.xyz);
+  vec3 l = 1.0 - g;
+  vec3 i1 = min(g.xyz, l.zxy);
+  vec3 i2 = max(g.xyz, l.zxy);
+  vec3 x1 = x0 - i1 + C.xxx;
+  vec3 x2 = x0 - i2 + C.yyy;
+  vec3 x3 = x0 - D.yyy;
+  i = jxMod289(i);
+  vec4 p = jxPermute(jxPermute(jxPermute(i.z + vec4(0.0, i1.z, i2.z, 1.0)) + i.y + vec4(0.0, i1.y, i2.y, 1.0)) + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+  float n_ = 0.142857142857;
+  vec3 ns = n_ * D.wyz - D.xzx;
+  vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+  vec4 x_ = floor(j * ns.z);
+  vec4 y_ = floor(j - 7.0 * x_);
+  vec4 x = x_ * ns.x + ns.yyyy;
+  vec4 y = y_ * ns.x + ns.yyyy;
+  vec4 h = 1.0 - abs(x) - abs(y);
+  vec4 b0 = vec4(x.xy, y.xy);
+  vec4 b1 = vec4(x.zw, y.zw);
+  vec4 s0 = floor(b0) * 2.0 + 1.0;
+  vec4 s1 = floor(b1) * 2.0 + 1.0;
+  vec4 sh = -step(h, vec4(0.0));
+  vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
+  vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
+  vec3 p0 = vec3(a0.xy, h.x);
+  vec3 p1 = vec3(a0.zw, h.y);
+  vec3 p2 = vec3(a1.xy, h.z);
+  vec3 p3 = vec3(a1.zw, h.w);
+  vec4 norm = jxTaylor(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));
+  p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+  vec4 m = max(0.5 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
+  m = m * m;
+  return 105.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
+}`;
+
+material.onBeforeCompile = (shader) => {
+  shader.uniforms.uTime = uniforms.uTime;
+  shader.uniforms.uAmp = uniforms.uAmp;
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', `#include <common>
+      uniform float uTime;
+      uniform float uAmp;
+      ${NOISE}
+      vec3 jxDisplace(vec3 p) {
+        vec3 n = normalize(p);
+        float f = jxSnoise(n * 1.1 + vec3(0.0, uTime, 0.0)) * 0.7 + jxSnoise(n * 2.2 - vec3(uTime * 0.7)) * 0.16;
+        return p + n * f * uAmp;
+      }`)
+    .replace('#include <beginnormal_vertex>', `
+      vec3 jxT = normalize(cross(normal, abs(normal.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
+      vec3 jxB = normalize(cross(normal, jxT));
+      vec3 jxD0 = jxDisplace(position);
+      vec3 jxD1 = jxDisplace(position + jxT * 0.01);
+      vec3 jxD2 = jxDisplace(position + jxB * 0.01);
+      vec3 objectNormal = normalize(cross(jxD1 - jxD0, jxD2 - jxD0));`)
+    .replace('#include <begin_vertex>', 'vec3 transformed = jxD0;');
+};
+
+const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, small ? 28 : 56), material);
+scene.add(blob);
+
+/* 布局：按可见范围算大小——桌面放右侧，竖屏放上方，永远不被边缘切掉 */
+function layout() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  const visH = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const visW = visH * camera.aspect;
+  const wide = camera.aspect > 1.1;
+  blob.scale.setScalar(wide ? Math.min(0.95, (visW * 0.3) / 1.25) : Math.min(0.9, (visW * 0.36) / 1.25));
+  blob.position.set(wide ? visW * 0.19 : 0, wide ? 0.05 : visH * 0.22, 0);
+  draw();
+}
+
+/* 指针视差：阻尼跟随 */
+const target = { x: 0, y: 0 }, cur = { x: 0, y: 0 };
+if (finePointer) {
+  addEventListener('pointermove', (e) => {
+    target.x = (e.clientX / innerWidth - 0.5) * 2;
+    target.y = (e.clientY / innerHeight - 0.5) * 2;
+  }, { passive: true });
+}
+
+let visible = true, running = false, last = 0, t = 7;
+function draw() { renderer.render(scene, camera); }
+function frame(now) {
+  if (!running) return;
+  const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+  last = now;
+  t += dt * SPEED;
+  uniforms.uTime.value = t;
+  const k = 1 - Math.exp(-4 * dt);
+  cur.x += (target.x - cur.x) * k;
+  cur.y += (target.y - cur.y) * k;
+  blob.rotation.y += dt * 0.12;
+  blob.rotation.x = cur.y * 0.25;
+  blob.rotation.z = -cur.x * 0.12;
+  camera.position.x = cur.x * 0.25;
+  camera.lookAt(0, 0, 0);
+  draw();
+  requestAnimationFrame(frame);
+}
+function sync() {
+  const should = visible && !document.hidden && !reduce.matches;
+  if (should && !running) { running = true; last = 0; requestAnimationFrame(frame); }
+  if (!should) running = false;
+}
+
+new ResizeObserver(layout).observe(canvas);
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(hero);
+document.addEventListener('visibilitychange', sync);
+reduce.addEventListener('change', () => { sync(); draw(); });
+
+/* 主题切换时重新取色 */
+new MutationObserver(() => { material.color = cssColor('--stage-glaze'); draw(); })
+  .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { material.color = cssColor('--stage-glaze'); draw(); });
+
+/* 滚动：物件随首屏离开而上移淡出（画布是 fixed 背景） */
+addEventListener('scroll', () => {
+  const p = Math.min(1, scrollY / innerHeight);
+  canvas.style.opacity = String(1 - p * 0.85);
+  canvas.style.transform = `translate3d(0, ${-p * 12}vh, 0)`;
+}, { passive: true });
+
+layout();
+sync();
+</script>
+</body>
+</html>

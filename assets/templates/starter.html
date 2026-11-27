@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 匠心起手页：把 assets/css 与 assets/js 复制到本页旁边的 jx/ 目录。
+     动手前先在这里写设计简报（概念 / 风格 / 色彩 / 字体 / 版式 / 动效性格 / 签名时刻 / 不做）。 -->
+<title>页面名 — 品牌名</title>
+<meta name="description" content="一句话：这页是什么、对谁有用。">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17191e" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b4fd8'/%3E%3C/svg%3E">
+<script>
+  /* 放在最前：标记 JS、恢复主题、接住多页转场的遮罩，避免第一帧闪烁 */
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    try {
+      var t = localStorage.getItem('jx-theme');
+      if (t) d.setAttribute('data-theme', t);
+      if (sessionStorage.getItem('jx-pt')) d.classList.add('jx-pt');
+    } catch (e) {}
+    setTimeout(function () { if (!window.JX) d.classList.remove('js', 'jx-pt'); }, 3000);
+  })();
+</script>
+<link rel="stylesheet" href="jx/tokens.css">
+<link rel="stylesheet" href="jx/base.css">
+<link rel="stylesheet" href="jx/motion.css">
+<link rel="stylesheet" href="jx/effects.css">
+<style>
+  /* ① 先调令牌：只改这几个数就能换掉整套气质 */
+  :root {
+    --hue: 255;          /* 中性色微倾的色相 */
+    --tint: 0.012;       /* 中性色带多少颜色 */
+    --accent-h: 262;     /* 强调色相 */
+    --accent-c: 0.17;    /* 强调彩度 */
+    --font-display: var(--font-serif);   /* 标题字体：按简报替换 */
+  }
+
+  /* ② 本页组件：只用令牌，不写死颜色和魔法数字 */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    border-bottom: 1px solid transparent;
+  }
+  .site-header.is-scrolled {
+    background: color-mix(in oklch, var(--bg) 85%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-bottom-color: var(--line);
+  }
+  .site-header__in { display: flex; align-items: center; gap: var(--space-l); height: 64px; }
+  .brand { font-family: var(--font-display); font-weight: 600; font-size: var(--step-1); color: var(--fg); text-decoration: none; }
+  .nav { display: flex; gap: var(--space-m); margin-left: auto; font-size: var(--step--1); }
+  .nav a { color: var(--fg-2); text-decoration: none; }
+  .nav a:hover { color: var(--fg); }
+  .icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--fg); }
+  .icon-btn:hover { background: var(--surface-2); }
+
+  .hero { padding-block: clamp(96px, 14vh, 160px) var(--section); }
+  .hero h1 { font-size: var(--step-6); max-width: 12em; }
+  .hero p { margin-top: var(--space-m); max-width: 32em; font-size: var(--step-1); color: var(--fg-2); }
+  .hero .cluster { margin-top: var(--space-xl); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5em;
+    min-height: 46px; padding: 0 1.3em; border-radius: var(--radius-s);
+    font-weight: 600; text-decoration: none; white-space: nowrap;
+    transition: background-color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn--primary { background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-inset); }
+  .btn--primary:hover { background: var(--accent-hover); }
+  .btn--line { color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .btn--line:hover { background: var(--surface-2); }
+
+  .site-footer { padding-block: var(--space-2xl); color: var(--fg-3); font-size: var(--step--1); border-top: 1px solid var(--line); }
+
+  @media (max-width: 720px) { .nav { display: none; } .site-header__in { justify-content: space-between; } }
+</style>
+<script src="jx/kit.js" defer></script>
+<script src="jx/transitions.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="site-header" data-header>
+  <div class="container site-header__in">
+    <a class="brand" href="./">品牌名</a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#about">介绍</a>
+      <a href="#work">案例</a>
+      <a href="#contact">联系</a>
+    </nav>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="深色模式">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- 首屏：先从 references/layout.md 的「首屏构图 12 式」里选一种，再改这里 -->
+  <section class="container hero">
+    <h1 data-split="lines">一句具体的标题：说结果，不说口号</h1>
+    <p class="jx-in" style="--d: 350ms">一两句话说清楚这是什么、给谁用、为什么值得看下去。用真实的数字和名词。</p>
+    <div class="cluster jx-in" style="--d: 500ms">
+      <a class="btn btn--primary" href="#contact" data-magnetic="0.25">主行动：动词 + 宾语</a>
+      <a class="btn btn--line" href="#work">次行动</a>
+    </div>
+  </section>
+
+  <!-- 区块：按内容的形状选编排（layout.md 第 5 节），不要默认三张卡片 -->
+  <section class="container section" id="about" data-reveal>
+    <h2>区块标题</h2>
+    <p class="prose" style="margin-top: var(--space-s); color: var(--fg-2)">区块正文。中文正文行高 1.8、每行不超过 36 个字，base.css 已经设好。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">品牌名，2026</div>
+</footer>
+</body>
+</html>

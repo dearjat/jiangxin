@@ -1,0 +1,167 @@
+/* =============================================================================
+   匠心 JiangXin · base.css — 现代重置 + 排印默认值 + 版式原语
+   放在 @layer 里：你自己写的样式（不在 layer 中）永远优先，不用拼选择器权重。
+   依赖 tokens.css。
+   ============================================================================= */
+
+@layer jx.reset, jx.base, jx.motion, jx.effects;
+
+@layer jx.reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { min-height: 100dvh; }
+  img, picture, video, canvas, svg { display: block; max-width: 100%; }
+  img, video { height: auto; }
+  input, button, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  table { border-collapse: collapse; border-spacing: 0; }
+  p, h1, h2, h3, h4, h5, h6, li, dd, blockquote { overflow-wrap: break-word; }
+  [hidden] { display: none !important; }
+}
+
+@layer jx.base {
+  html {
+    scrollbar-gutter: stable;
+    hanging-punctuation: first allow-end last;   /* Safari：标点悬挂 */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: var(--step-0);
+    line-height: var(--lh-body);
+    font-synthesis-weight: none;                  /* 不要浏览器伪粗体 */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* 中文：更松的行高、严格禁则、标点挤压、中西文自动间距（新浏览器生效，旧的无害） */
+  :lang(zh) body,
+  body:lang(zh) {
+    line-height: var(--lh-zh);
+    line-break: strict;
+    text-spacing-trim: space-first;
+    text-autospace: normal;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: var(--lh-snug);
+    text-wrap: balance;
+    color: var(--fg);
+  }
+  :lang(en) :is(h1, h2) { line-height: var(--lh-tight); letter-spacing: var(--tracking-display); }
+  h1 { font-size: var(--step-5); }
+  h2 { font-size: var(--step-4); }
+  h3 { font-size: var(--step-2); }
+  h4 { font-size: var(--step-1); }
+  h5, h6 { font-size: var(--step-0); }
+
+  p, li, dd, blockquote, figcaption { text-wrap: pretty; }
+  small { font-size: var(--step--1); }
+  strong, b { font-weight: 600; }
+
+  /* 中文没有斜体：强调用着重号，不要伪斜体 */
+  :lang(zh) em, em:lang(zh) {
+    font-style: normal;
+    text-emphasis: filled dot;
+    text-emphasis-position: under right;
+  }
+
+  a {
+    color: var(--accent-ink);
+    text-decoration-line: underline;
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.22em;
+    text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+    transition: color var(--dur-1) var(--ease-out), text-decoration-color var(--dur-2) var(--ease-out);
+  }
+  a:hover { text-decoration-color: currentColor; }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+  :focus:not(:focus-visible) { outline: none; }
+
+  ::selection { background: var(--selection); color: var(--fg); }
+
+  code, kbd, samp, pre { font-family: var(--font-mono); font-size: 0.9em; }
+  :not(pre) > code {
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-xs);
+    background: var(--surface-2);
+  }
+  pre {
+    overflow-x: auto;
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-m);
+    background: var(--surface-2);
+    line-height: 1.6;
+  }
+  kbd {
+    padding: 0.1em 0.4em;
+    border: 1px solid var(--line-strong);
+    border-bottom-width: 2px;
+    border-radius: var(--radius-xs);
+    font-size: 0.85em;
+  }
+
+  hr { border: 0; border-top: 1px solid var(--line); }
+  [id] { scroll-margin-top: 96px; }
+
+  /* 数字对齐：表格、计时、统计 */
+  table, time, .num, [data-count] { font-variant-numeric: tabular-nums; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:focus-within { scroll-behavior: smooth; }
+  }
+
+  /* ── 版式原语 ─────────────────────────────────────────────────────────────── */
+  .container      { width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; }
+  .container-wide { width: min(100% - 2 * var(--gutter), var(--container-wide)); margin-inline: auto; }
+  .prose          { max-width: var(--measure); }
+  :lang(zh) .prose, .prose:lang(zh) { max-width: var(--measure-zh); }
+  .section        { padding-block: var(--section); }
+
+  /* 纵向节奏：子元素之间统一间距 */
+  .stack > * + * { margin-block-start: var(--stack, 1em); }
+  /* 横向成组：按钮组、标签组 */
+  .cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cluster, var(--space-s)); }
+  /* 自适应网格：不写断点 */
+  .grid-auto {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--min, 280px), 100%), 1fr));
+    gap: var(--gap, var(--space-m));
+  }
+
+  .sr-only {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    margin: -1px; padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .skip-link {
+    position: fixed;
+    inset: var(--space-s) auto auto var(--space-s);
+    z-index: var(--z-toast);
+    padding: var(--space-2xs) var(--space-s);
+    border-radius: var(--radius-s);
+    background: var(--fg);
+    color: var(--bg);
+    text-decoration: none;
+    transform: translateY(-200%);
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+  .skip-link:focus-visible { transform: none; }
+}

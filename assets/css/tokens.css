@@ -1,0 +1,168 @@
+/* =============================================================================
+   匠心 JiangXin · tokens.css — 设计令牌（整页唯一的“真相来源”）
+   -----------------------------------------------------------------------------
+   · 组件里只用这里的语义变量：不写死颜色、字号、间距、圆角、时长。
+   · 换气质：先只动「1. 调色旋钮」四个数；不够再改语义色；再不够才改组件。
+   · 亮 / 暗：全部用 light-dark()。<html data-theme="dark|light"> 强制主题，
+     不设则跟随系统。任意区块加 style="color-scheme: dark" 即得到局部反色区块。
+   · 支持：Chrome / Edge 123+ · Safari 17.5+ · Firefox 120+（更老的浏览器见文末降级）。
+   ============================================================================= */
+
+:root {
+  color-scheme: light dark;
+
+  /* ── 1. 调色旋钮 ───────────────────────────────────────────────────────────── */
+  --hue: 255;        /* 中性色微倾的色相：冷 230–265 · 暖 50–80 · 青 170–200 */
+  --tint: 0.012;     /* 中性色的彩度：0 纯灰 · 0.01 高级灰 · 0.03 明显偏色 */
+  --accent-h: 262;   /* 强调色色相 */
+  --accent-c: 0.17;  /* 强调色彩度：0.08 克制 · 0.15 标准 · 0.22 张扬 */
+
+  /* ── 2. 表面与文字 ─────────────────────────────────────────────────────────── */
+  --bg:          light-dark(oklch(0.985 calc(var(--tint) * 0.5) var(--hue)), oklch(0.165 var(--tint) var(--hue)));
+  --surface:     light-dark(oklch(1 0 0),                                      oklch(0.205 var(--tint) var(--hue)));
+  --surface-2:   light-dark(oklch(0.965 var(--tint) var(--hue)),               oklch(0.245 var(--tint) var(--hue)));
+  --surface-3:   light-dark(oklch(0.93 var(--tint) var(--hue)),                oklch(0.29 var(--tint) var(--hue)));
+  --fg:          light-dark(oklch(0.22 calc(var(--tint) * 1.5) var(--hue)),    oklch(0.955 calc(var(--tint) * 0.5) var(--hue)));
+  --fg-2:        light-dark(oklch(0.43 var(--tint) var(--hue)),                oklch(0.78 var(--tint) var(--hue)));   /* 次要文字 ≥ 7:1 */
+  --fg-3:        light-dark(oklch(0.55 var(--tint) var(--hue)),                oklch(0.64 var(--tint) var(--hue)));   /* 辅助文字 ≥ 4.5:1，别再浅 */
+  --line:        light-dark(oklch(0.25 0.02 var(--hue) / 0.1),                 oklch(0.96 0.01 var(--hue) / 0.1));
+  --line-strong: light-dark(oklch(0.25 0.02 var(--hue) / 0.2),                 oklch(0.96 0.01 var(--hue) / 0.2));
+  --scrim:       light-dark(oklch(0.2 0.02 var(--hue) / 0.45),                 oklch(0.05 0 0 / 0.6));               /* 遮罩 */
+  --highlight:   light-dark(oklch(1 0 0 / 0.75),                               oklch(1 0 0 / 0.07));                 /* 顶部高光线 */
+
+  /* ── 3. 强调色：一页只有一个 ───────────────────────────────────────────────── */
+  --accent:       light-dark(oklch(0.55 var(--accent-c) var(--accent-h)), oklch(0.74 calc(var(--accent-c) * 0.85) var(--accent-h)));
+  --accent-hover: light-dark(oklch(0.5 var(--accent-c) var(--accent-h)),  oklch(0.79 calc(var(--accent-c) * 0.8) var(--accent-h)));
+  --on-accent:    light-dark(oklch(0.99 0.01 var(--accent-h)),            oklch(0.17 0.03 var(--accent-h)));
+  --accent-soft:  light-dark(oklch(0.95 calc(var(--accent-c) * 0.22) var(--accent-h)), oklch(0.3 calc(var(--accent-c) * 0.45) var(--accent-h)));
+  --accent-ink:   light-dark(oklch(0.48 var(--accent-c) var(--accent-h)), oklch(0.82 calc(var(--accent-c) * 0.7) var(--accent-h)));   /* 强调色文字、链接 */
+
+  /* ── 4. 状态色（每个都有浅底） ─────────────────────────────────────────────── */
+  --success:      light-dark(oklch(0.55 0.14 155), oklch(0.76 0.14 155));
+  --success-soft: light-dark(oklch(0.95 0.04 155), oklch(0.3 0.06 155));
+  --warning:      light-dark(oklch(0.6 0.15 65),   oklch(0.8 0.14 75));
+  --warning-soft: light-dark(oklch(0.96 0.05 80),  oklch(0.32 0.06 70));
+  --danger:       light-dark(oklch(0.55 0.2 25),   oklch(0.72 0.17 25));
+  --danger-soft:  light-dark(oklch(0.95 0.035 25), oklch(0.3 0.07 25));
+
+  --focus-ring: var(--accent);
+  --selection:  light-dark(oklch(0.9 calc(var(--accent-c) * 0.5) var(--accent-h)), oklch(0.4 calc(var(--accent-c) * 0.6) var(--accent-h)));
+
+  /* ── 5. 字体：拉丁字体在前，中文字体在后（拉丁字母用前者，汉字回落到后者） ── */
+  --font-sans:    -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+  --font-serif:   "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+  --font-display: var(--font-serif);   /* 标题字体：按方向替换，别默认 Inter */
+  --font-mono:    ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  /* 流式字阶（360px → 1440px 线性插值），比率约 1.2 → 1.333 */
+  --step--2: clamp(0.75rem, 0.733rem + 0.074vw, 0.8rem);
+  --step--1: clamp(0.833rem, 0.811rem + 0.099vw, 0.9rem);
+  --step-0:  clamp(1rem, 0.958rem + 0.185vw, 1.125rem);
+  --step-1:  clamp(1.2rem, 1.133rem + 0.296vw, 1.4rem);
+  --step-2:  clamp(1.44rem, 1.337rem + 0.459vw, 1.75rem);
+  --step-3:  clamp(1.728rem, 1.554rem + 0.773vw, 2.25rem);
+  --step-4:  clamp(2.074rem, 1.765rem + 1.372vw, 3rem);
+  --step-5:  clamp(2.488rem, 1.984rem + 2.24vw, 4rem);
+  --step-6:  clamp(2.986rem, 2.148rem + 3.724vw, 5.5rem);
+  --step-7:  clamp(3.583rem, 2.111rem + 6.544vw, 8rem);   /* 巨字：只给 2–6 个字的标题 */
+
+  --lh-tight: 1.1;      /* 拉丁巨字 */
+  --lh-snug: 1.3;       /* 标题、中文巨字 */
+  --lh-body: 1.65;      /* 拉丁正文 */
+  --lh-zh: 1.8;         /* 中文正文：方块字没有下伸部，1.5 会挤 */
+  --tracking-display: -0.025em;   /* 拉丁大字收紧；中文大字不要负字距 */
+  --tracking-caps: 0.06em;        /* 小号大写/标签放宽 */
+
+  /* ── 6. 间距与版心（4 的倍数） ─────────────────────────────────────────────── */
+  --space-3xs: 4px;
+  --space-2xs: 8px;
+  --space-xs: 12px;
+  --space-s: 16px;
+  --space-m: 24px;
+  --space-l: 32px;
+  --space-xl: 48px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 128px;
+  --section: clamp(72px, 6vw + 48px, 160px);   /* 区块上下留白 */
+  --gutter: clamp(16px, 4vw, 48px);            /* 页面左右留白 */
+  --container: 1200px;
+  --container-wide: 1440px;
+  --measure: 68ch;       /* 拉丁正文行长 */
+  --measure-zh: 36em;    /* 中文正文每行约 36 字 */
+
+  /* ── 7. 圆角：按层级取，不要全站一个值 ─────────────────────────────────────── */
+  --radius-xs: 4px;      /* 标签、小徽章 */
+  --radius-s: 8px;       /* 按钮、输入框 */
+  --radius-m: 12px;      /* 卡片 */
+  --radius-l: 16px;      /* 面板、弹层 */
+  --radius-xl: 24px;     /* 大型容器 */
+  --radius-2xl: 32px;
+  --radius-full: 999px;
+  /* 嵌套规则：内圆角 = 外圆角 − 间距，例 calc(var(--radius-l) - 8px) */
+
+  /* ── 8. 阴影：多层、低透明、带色相；暗色里靠表面变亮 + 顶部高光 ─────────────── */
+  --shadow-ink:   light-dark(oklch(0.25 0.03 var(--hue) / 0.07), oklch(0 0 0 / 0.35));
+  --shadow-ink-2: light-dark(oklch(0.25 0.03 var(--hue) / 0.12), oklch(0 0 0 / 0.5));
+  --shadow-1: 0 1px 2px var(--shadow-ink);
+  --shadow-2: 0 1px 2px var(--shadow-ink), 0 6px 16px -4px var(--shadow-ink-2);
+  --shadow-3: 0 2px 4px var(--shadow-ink), 0 12px 32px -8px var(--shadow-ink-2), 0 32px 72px -24px var(--shadow-ink-2);
+  --shadow-inset: inset 0 1px 0 var(--highlight);
+
+  /* ── 9. 动效 ───────────────────────────────────────────────────────────────── */
+  --dur-1: 120ms;   /* 按压、颜色变化 */
+  --dur-2: 200ms;   /* 开关、下拉、提示 */
+  --dur-3: 320ms;   /* 弹层、抽屉、卡片展开 */
+  --dur-4: 500ms;   /* 区块入场、页面转场 */
+  --dur-5: 800ms;   /* 首屏编排 */
+  --dur-6: 1200ms;  /* 大型转场、WebGL */
+  --stagger: 60ms;  /* 交错间隔；总时长封顶约 500ms */
+
+  --ease-out:      cubic-bezier(0.22, 1, 0.36, 1);   /* 默认：进入、展开 */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);    /* 戏剧化减速：首屏、大位移 */
+  --ease-in:       cubic-bezier(0.5, 0, 0.75, 0);    /* 离开 */
+  --ease-in-out:   cubic-bezier(0.65, 0, 0.35, 1);   /* 屏内移动、转场 */
+  /* 阻尼弹簧（scripts 外部计算的真实物理曲线）：gentle ≈1% 回弹 · snappy ≈8% · bouncy ≈23% */
+  --ease-spring-gentle: linear(0, 0.007 1.5%, 0.025 3%, 0.056 4.7%, 0.1 6.5%, 0.193 9.7%, 0.525 20%, 0.619 23.3%, 0.701 26.7%, 0.768 29.8%, 0.827 33.2%, 0.875 36.5%, 0.915 40%, 0.949 44%, 0.975 48.3%, 0.993 53.2%, 1.005 58.7%, 1.011 71.2%, 1);
+  --ease-spring-snappy: linear(0, 0.007 1.2%, 0.031 2.5%, 0.068 3.8%, 0.123 5.3%, 0.242 8%, 0.513 13.3%, 0.633 15.8%, 0.742 18.3%, 0.835 20.8%, 0.912 23.3%, 0.973 25.8%, 1.019 28.3%, 1.052 31%, 1.077 34.7%, 1.083 39%, 1.072 44%, 1.017 57.8%, 0.999 66%, 0.993 76.7%, 1);
+  --ease-spring-bouncy: linear(0, 0.008 0.8%, 0.037 1.8%, 0.084 2.8%, 0.157 4%, 0.233 5%, 0.316 6%, 0.646 9.7%, 0.789 11.3%, 0.916 13%, 1.014 14.5%, 1.094 16%, 1.155 17.5%, 1.198 19%, 1.225 20.7%, 1.233 22.8%, 1.214 25.2%, 1.177 27.5%, 1.056 33.3%, 1.007 36.2%, 0.967 39.5%, 0.948 42.8%, 0.95 47.5%, 0.998 58.3%, 1.012 64.5%, 0.998 85.7%, 1);
+  --dur-spring: 600ms;   /* gentle / snappy 配 500–700ms；bouncy 配 800ms */
+
+  /* ── 10. 层级 ──────────────────────────────────────────────────────────────── */
+  --z-raised: 1;
+  --z-sticky: 100;
+  --z-dropdown: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-cursor: 900;
+}
+
+/* 强制主题：<html data-theme="dark"> / <html data-theme="light"> */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
+
+/* 降级：不支持 light-dark() 的旧浏览器只拿到亮色（页面仍完整可读） */
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    --bg: oklch(0.985 0.006 var(--hue));
+    --surface: #fff;
+    --surface-2: oklch(0.965 var(--tint) var(--hue));
+    --surface-3: oklch(0.93 var(--tint) var(--hue));
+    --fg: oklch(0.22 0.018 var(--hue));
+    --fg-2: oklch(0.43 var(--tint) var(--hue));
+    --fg-3: oklch(0.55 var(--tint) var(--hue));
+    --line: oklch(0.25 0.02 var(--hue) / 0.1);
+    --line-strong: oklch(0.25 0.02 var(--hue) / 0.2);
+    --scrim: oklch(0.2 0.02 var(--hue) / 0.45);
+    --highlight: oklch(1 0 0 / 0.75);
+    --accent: oklch(0.55 var(--accent-c) var(--accent-h));
+    --accent-hover: oklch(0.5 var(--accent-c) var(--accent-h));
+    --on-accent: oklch(0.99 0.01 var(--accent-h));
+    --accent-soft: oklch(0.95 0.04 var(--accent-h));
+    --accent-ink: oklch(0.48 var(--accent-c) var(--accent-h));
+    --selection: oklch(0.9 0.08 var(--accent-h));
+    --shadow-ink: oklch(0.25 0.03 var(--hue) / 0.07);
+    --shadow-ink-2: oklch(0.25 0.03 var(--hue) / 0.12);
+  }
+}

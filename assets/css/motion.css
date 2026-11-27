@@ -1,0 +1,178 @@
+/* =============================================================================
+   匠心 JiangXin · motion.css — 入场、拆字、滚动驱动、视图转场、减弱动效
+   依赖 tokens.css；[data-reveal] / [data-split] 由 kit.js 驱动。
+   约定：<html> 上有 .js 才隐藏待入场元素——JS 没跑起来时内容照常可见。
+   ============================================================================= */
+
+@layer jx.motion {
+
+  /* ── 1. 滚动入场 [data-reveal]：rise(默认) fade scale blur left right clip ── */
+  .js [data-reveal] {
+    opacity: 0;
+    transform: var(--reveal-from, translate3d(0, 24px, 0));
+    transition:
+      opacity var(--reveal-dur, 700ms) var(--ease-out),
+      transform var(--reveal-dur, 900ms) var(--ease-out-expo),
+      filter var(--reveal-dur, 700ms) var(--ease-out),
+      clip-path var(--reveal-dur, 900ms) var(--ease-out-expo);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .js [data-reveal="fade"]  { --reveal-from: none; }
+  .js [data-reveal="scale"] { --reveal-from: scale(0.94); }
+  .js [data-reveal="left"]  { --reveal-from: translate3d(-32px, 0, 0); }
+  .js [data-reveal="right"] { --reveal-from: translate3d(32px, 0, 0); }
+  .js [data-reveal="blur"]  { --reveal-from: translate3d(0, 10px, 0); filter: blur(10px); }
+  .js [data-reveal="clip"]  { --reveal-from: none; opacity: 1; clip-path: inset(0 0 100% 0); }
+  .js [data-reveal].is-in   { opacity: 1; transform: none; }
+  .js [data-reveal="blur"].is-in { filter: none; }
+  .js [data-reveal="clip"].is-in { clip-path: inset(-20%); }   /* 终态略大于盒子，不裁掉阴影和焦点环 */
+  /* 注意：data-reveal 会接管 opacity / transform / transition。
+     放在包裹层上，不要和组件自己的 hover 动效放在同一个元素。 */
+
+  /* ── 2. 拆字 [data-split]：chars / words / lines ─────────────────────────── */
+  [data-split] .jx-w { display: inline-block; white-space: nowrap; }
+  .js [data-split] .jx-u {
+    display: inline-block;
+    opacity: 0;
+    transform: translate3d(0, 0.5em, 0);
+    filter: blur(var(--split-blur, 0px));
+    transition:
+      opacity var(--split-dur, 600ms) var(--ease-out),
+      transform var(--split-dur, 900ms) var(--ease-out-expo),
+      filter var(--split-dur, 600ms) var(--ease-out);
+    transition-delay: calc(var(--i, 0) * var(--split-stagger, 30ms) + var(--split-delay, 0ms));
+  }
+  .js [data-split].is-in .jx-u { opacity: 1; transform: none; filter: none; }
+
+  /* 行遮罩：每行从下方升起（最有“编辑感”的标题入场） */
+  [data-split="lines"] .jx-line { display: block; overflow: clip; padding-block: 0.08em; margin-block: -0.08em; }
+  .js [data-split="lines"] .jx-u {
+    display: block;
+    opacity: 1;
+    transform: translate3d(0, 110%, 0);
+    transition: transform var(--split-dur, 1000ms) var(--ease-out-expo);
+    transition-delay: calc(var(--i, 0) * var(--split-stagger, 90ms) + var(--split-delay, 0ms));
+  }
+
+  /* ── 3. 关键帧 ────────────────────────────────────────────────────────────── */
+  @keyframes jx-fade     { from { opacity: 0; } }
+  @keyframes jx-rise     { from { opacity: 0; transform: translate3d(0, 24px, 0); } }
+  @keyframes jx-sink     { to   { opacity: 0; transform: translate3d(0, 12px, 0); } }
+  @keyframes jx-scale-in { from { opacity: 0; transform: scale(0.94); } }
+  @keyframes jx-blur-in  { from { opacity: 0; filter: blur(12px); transform: translate3d(0, 8px, 0); } }
+  @keyframes jx-spin     { to   { transform: rotate(1turn); } }
+  @keyframes jx-float    { 50%  { transform: translate3d(0, -8px, 0); } }
+  @keyframes jx-grow-x   { from { transform: scaleX(0); } }
+  @keyframes jx-shimmer  { from { background-position: 100% 50%; } to { background-position: 0% 50%; } }
+
+  /* 一次性入场：<h1 class="jx-in" style="--d: 120ms"> ；可换 --in: jx-blur-in */
+  .jx-in {
+    animation: var(--in, jx-rise) var(--in-dur, 900ms) var(--ease-out-expo) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  /* ── 4. 滚动驱动（CSS 原生，无 JS；不支持时元素保持静止可见） ───────────── */
+  @supports (animation-timeline: view()) {
+    .jx-sd {
+      animation: var(--sd, jx-rise) linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 35%;
+    }
+    .jx-sd-parallax {
+      animation: jx-parallax linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    @keyframes jx-parallax {
+      from { transform: translate3d(0, calc(var(--depth, 60px) * -1), 0); }
+      to   { transform: translate3d(0, var(--depth, 60px), 0); }
+    }
+  }
+  /* 多页转场（transitions.js JX.pages）：新页面第一帧先被盖住，脚本再把幕布揭开 */
+  html.jx-pt::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    background: var(--pt-color, var(--fg));
+  }
+
+  /* 头部（kit.js data-header）：滚动后 .is-scrolled；data-header="auto-hide" 时向下滚动隐藏 */
+  [data-header] {
+    transition: transform var(--dur-3) var(--ease-out), background-color var(--dur-3) var(--ease-out),
+      box-shadow var(--dur-3) var(--ease-out), border-color var(--dur-3) var(--ease-out);
+  }
+  [data-header].is-hidden { transform: translate3d(0, -110%, 0); }
+
+  /* 页面阅读进度条：<div class="jx-scroll-progress" data-scroll-progress aria-hidden="true"></div> */
+  .jx-scroll-progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: var(--z-sticky);
+    height: 2px;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    transform: scaleX(var(--progress, 0));
+    pointer-events: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .jx-scroll-progress { animation: jx-grow-x linear both; animation-timeline: scroll(root); transform: none; }
+  }
+
+  /* ── 5. 视图转场（View Transitions）────────────────────────────────────────── */
+  ::view-transition-group(*) {
+    animation-duration: var(--vt-dur, 500ms);
+    animation-timing-function: var(--ease-in-out);
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: var(--vt-dur, 420ms); }
+
+  /* transitions.js 在 <html data-vt="类型"> 上标记当前转场类型 */
+  html[data-vt="slide"]::view-transition-old(root)    { animation: var(--vt-dur, 520ms) var(--ease-in-out) both jx-vt-out-left; }
+  html[data-vt="slide"]::view-transition-new(root)    { animation: var(--vt-dur, 520ms) var(--ease-in-out) both jx-vt-in-right; }
+  html[data-vt="slide-back"]::view-transition-old(root) { animation: var(--vt-dur, 520ms) var(--ease-in-out) both jx-vt-out-right; }
+  html[data-vt="slide-back"]::view-transition-new(root) { animation: var(--vt-dur, 520ms) var(--ease-in-out) both jx-vt-in-left; }
+  html[data-vt="zoom"]::view-transition-old(root)     { animation: var(--vt-dur, 600ms) var(--ease-in-out) both jx-vt-zoom-out; }
+  html[data-vt="zoom"]::view-transition-new(root)     { animation: var(--vt-dur, 600ms) var(--ease-out-expo) both jx-vt-zoom-in; }
+  html[data-vt="blur"]::view-transition-old(root)     { animation: var(--vt-dur, 600ms) var(--ease-out) both jx-vt-blur-out; }
+  html[data-vt="blur"]::view-transition-new(root)     { animation: var(--vt-dur, 600ms) var(--ease-out) both jx-vt-blur-in; }
+  html[data-vt="lift"]::view-transition-old(root)     { animation: var(--vt-dur, 700ms) var(--ease-in-out) both jx-vt-recede; }
+  html[data-vt="lift"]::view-transition-new(root)     { animation: var(--vt-dur, 700ms) var(--ease-out-expo) both jx-vt-lift; }
+  /* 圆形扩散 / 收拢：动画由 transitions.js 用 WAAPI 驱动，这里只关掉默认淡入淡出 */
+  html[data-vt^="circle"]::view-transition-old(root),
+  html[data-vt^="circle"]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  html[data-vt="circle-out"]::view-transition-old(root) { z-index: 2; }
+
+  @keyframes jx-vt-out-left  { to   { opacity: 0; transform: translate3d(-8%, 0, 0); } }
+  @keyframes jx-vt-in-right  { from { opacity: 0; transform: translate3d(8%, 0, 0); } }
+  @keyframes jx-vt-out-right { to   { opacity: 0; transform: translate3d(8%, 0, 0); } }
+  @keyframes jx-vt-in-left   { from { opacity: 0; transform: translate3d(-8%, 0, 0); } }
+  @keyframes jx-vt-zoom-out  { to   { opacity: 0; transform: scale(0.92); } }
+  @keyframes jx-vt-zoom-in   { from { opacity: 0; transform: scale(1.06); } }
+  @keyframes jx-vt-blur-out  { to   { opacity: 0; filter: blur(16px); } }
+  @keyframes jx-vt-blur-in   { from { opacity: 0; filter: blur(16px); } }
+  @keyframes jx-vt-recede    { to   { opacity: 0.4; transform: scale(0.94) translate3d(0, -2%, 0); filter: brightness(0.7); } }
+  @keyframes jx-vt-lift      { from { clip-path: inset(100% 0 0 0); transform: translate3d(0, 12%, 0); } to { clip-path: inset(0 0 0 0); } }
+}
+
+/* 跨页面转场：多页站点同源跳转时默认淡入淡出（Chrome 126+ / Safari 18.2+）。不想要就删掉。 */
+@view-transition { navigation: auto; }
+
+/* ── 6. 减弱动效：位移改成即时，保留必要的状态反馈 ───────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.jx-keep-motion),
+  *:not(.jx-keep-motion)::before,
+  *:not(.jx-keep-motion)::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  .js [data-reveal],
+  .js [data-split] .jx-u { opacity: 1; transform: none; filter: none; clip-path: none; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}

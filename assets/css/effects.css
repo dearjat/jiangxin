@@ -1,0 +1,368 @@
+/* =============================================================================
+   匠心 JiangXin · effects.css — 炫酷特效（每个都是可单独使用的 class）
+   规则：一页挑 1–3 个，别全上。标 ⚡ 的需要 kit.js 提供鼠标坐标。
+   依赖 tokens.css；动画在「减弱动效」下自动停止。
+   ============================================================================= */
+
+@layer jx.effects {
+
+  /* ── 颗粒 .fx-grain：去掉渐变色带、加一层“物质感”。--grain 调浓度 ──────── */
+  .fx-grain { position: relative; isolation: isolate; }
+  .fx-grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--grain, 0.14);
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px;
+  }
+
+  /* ── 聚光灯 .fx-spotlight ⚡：光随鼠标走，边框跟着亮（data-spotlight） ──── */
+  .fx-spotlight {
+    position: relative;
+    isolation: isolate;
+    --spot-size: 360px;
+    --spot-color: color-mix(in oklch, var(--accent) 18%, transparent);
+    --spot-edge: color-mix(in oklch, var(--accent) 75%, var(--fg));
+  }
+  .fx-spotlight::before,
+  .fx-spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dur-4) var(--ease-out);
+  }
+  .fx-spotlight::before {
+    z-index: -1;
+    background: radial-gradient(var(--spot-size) circle at var(--mx, 50%) var(--my, 50%), var(--spot-color), transparent 70%);
+  }
+  .fx-spotlight::after {
+    padding: 1px;
+    background: radial-gradient(calc(var(--spot-size) * 0.7) circle at var(--mx, 50%) var(--my, 50%), var(--spot-edge), transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+  .fx-spotlight.is-lit::before,
+  .is-lit .fx-spotlight::after,
+  .fx-spotlight.is-lit::after { opacity: 1; }
+
+  /* ── 流光边框 .fx-beam：一束光沿边框转圈。--beam-color / --beam-dur ──────── */
+  @property --jx-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  .fx-beam { position: relative; isolation: isolate; }
+  .fx-beam::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: var(--beam-width, 1px);
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(from var(--jx-angle), transparent 0 62%, var(--beam-color, var(--accent)) 80%, transparent 96%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: jx-angle var(--beam-dur, 4s) linear infinite;
+  }
+  @keyframes jx-angle { to { --jx-angle: 1turn; } }
+
+  /* ── 霓虹字 .fx-neon（.is-flicker 偶尔闪一下）。只用在暗底上 ─────────────── */
+  .fx-neon {
+    color: var(--neon, oklch(0.92 0.12 200));
+    text-shadow:
+      0 0 0.04em oklch(1 0 0 / 0.9),
+      0 0 0.18em currentColor,
+      0 0 0.5em color-mix(in oklch, currentColor 55%, transparent),
+      0 0 1.2em color-mix(in oklch, currentColor 35%, transparent);
+  }
+  .fx-neon.is-flicker { animation: jx-flicker 6s steps(1) infinite; }
+  @keyframes jx-flicker {
+    0%, 41%, 43%, 46%, 100% { opacity: 1; }
+    42%, 45% { opacity: 0.35; }
+  }
+
+  /* ── 渐变字 .fx-gradient-text：只给一个短标题用，正文禁用 ────────────────── */
+  .fx-gradient-text {
+    background: linear-gradient(100deg in oklch, var(--g1, var(--fg)) 0%, var(--g2, var(--accent)) 50%, var(--g1, var(--fg)) 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+  .fx-gradient-text.is-flow { animation: jx-fx-pan var(--flow-dur, 6s) var(--ease-in-out) infinite alternate; }
+  @keyframes jx-fx-pan { from { background-position: 100% 50%; } to { background-position: 0% 50%; } }
+
+  /* ── 故障字 .fx-glitch：<span class="fx-glitch" data-text="同样的字">同样的字</span> */
+  .fx-glitch { position: relative; display: inline-block; }
+  .fx-glitch::before,
+  .fx-glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .fx-glitch::before { color: var(--glitch-a, oklch(0.82 0.15 200)); clip-path: inset(0 0 62% 0); animation: jx-glitch-a 3.2s steps(1) infinite; }
+  .fx-glitch::after  { color: var(--glitch-b, oklch(0.66 0.26 350)); clip-path: inset(58% 0 0 0); animation: jx-glitch-b 2.7s steps(1) infinite; }
+  @keyframes jx-glitch-a {
+    0%, 86%, 100% { transform: none; clip-path: inset(0 0 100% 0); }
+    87% { transform: translate(-0.05em, 0); clip-path: inset(12% 0 60% 0); }
+    90% { transform: translate(0.04em, 0);  clip-path: inset(48% 0 30% 0); }
+    93% { transform: translate(-0.03em, 0); clip-path: inset(70% 0 8% 0); }
+  }
+  @keyframes jx-glitch-b {
+    0%, 80%, 100% { transform: none; clip-path: inset(100% 0 0 0); }
+    81% { transform: translate(0.05em, 0);  clip-path: inset(60% 0 18% 0); }
+    85% { transform: translate(-0.04em, 0); clip-path: inset(20% 0 64% 0); }
+    88% { transform: translate(0.02em, 0);  clip-path: inset(40% 0 44% 0); }
+  }
+
+  /* ── 扫光 .fx-shine：悬停时一道光掠过按钮 ──────────────────────────────── */
+  .fx-shine { position: relative; overflow: hidden; isolation: isolate; }
+  .fx-shine::after {
+    content: "";
+    position: absolute;
+    inset: -20% auto -20% 0;
+    width: 40%;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.4), transparent);
+    transform: translateX(-150%) skewX(-20deg);
+  }
+  @media (hover: hover) {
+    .fx-shine:hover::after { transform: translateX(300%) skewX(-20deg); transition: transform 900ms var(--ease-out); }
+  }
+
+  /* ── 极光底 .fx-aurora：纯 CSS 的柔光团（要更细腻用 shader-bg.js） ──────── */
+  .fx-aurora { position: relative; isolation: isolate; overflow: hidden; }
+  .fx-aurora::before {
+    content: "";
+    position: absolute;
+    inset: -25%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(38% 46% at 22% 32%, var(--a1, color-mix(in oklch, var(--accent) 45%, transparent)), transparent 70%),
+      radial-gradient(32% 40% at 78% 22%, var(--a2, color-mix(in oklch, oklch(0.75 0.15 200) 40%, transparent)), transparent 70%),
+      radial-gradient(42% 50% at 60% 82%, var(--a3, color-mix(in oklch, oklch(0.7 0.18 330) 30%, transparent)), transparent 70%);
+    animation: jx-aurora 22s var(--ease-in-out) infinite alternate;
+  }
+  @keyframes jx-aurora { to { transform: translate3d(4%, -3%, 0) rotate(10deg) scale(1.1); } }
+
+  /* ── 网格底 .fx-grid / 点阵底 .fx-dots：中心清晰、四周淡出 ──────────────── */
+  .fx-grid, .fx-dots { position: relative; isolation: isolate; }
+  .fx-grid::before,
+  .fx-dots::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 25%, transparent 75%);
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 25%, transparent 75%);
+  }
+  .fx-grid::before {
+    background-image:
+      linear-gradient(var(--grid-line, var(--line)) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line, var(--line)) 1px, transparent 1px);
+    background-size: var(--grid-size, 56px) var(--grid-size, 56px);
+    background-position: center top;
+  }
+  .fx-dots::before {
+    background-image: radial-gradient(var(--grid-line, var(--line-strong)) 1px, transparent 1.6px);
+    background-size: var(--grid-size, 22px) var(--grid-size, 22px);
+  }
+
+  /* ── 无限跑马灯 .fx-marquee（data-marquee 自动复制内容并按像素速度设时长） ─ */
+  .fx-marquee {
+    --gap: var(--space-xl);
+    display: flex;
+    gap: var(--gap);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .fx-marquee__track {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--gap);
+    min-width: 100%;
+    justify-content: space-around;
+    animation: jx-marquee var(--marquee-dur, 30s) linear infinite;
+  }
+  .fx-marquee[data-direction="right"] .fx-marquee__track { animation-direction: reverse; }
+  .fx-marquee:hover .fx-marquee__track,
+  .fx-marquee:focus-within .fx-marquee__track { animation-play-state: paused; }
+  @keyframes jx-marquee { to { transform: translate3d(calc(-100% - var(--gap)), 0, 0); } }
+
+  /* ── 全息镭射 .fx-holo ⚡：配合 data-tilt，随角度变色 ─────────────────────── */
+  .fx-holo { position: relative; overflow: hidden; isolation: isolate; }
+  .fx-holo::before,
+  .fx-holo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    transition: opacity var(--dur-3) var(--ease-out);
+  }
+  .fx-holo::before {
+    mix-blend-mode: color-dodge;
+    opacity: calc(0.06 + var(--hover, 0) * 0.42);   /* 静止时几乎看不见，转动时才泛彩 */
+    background: repeating-linear-gradient(
+      115deg,
+      oklch(0.8 0.14 20) 0%, oklch(0.86 0.14 95) 7%, oklch(0.84 0.13 165) 14%,
+      oklch(0.78 0.14 250) 21%, oklch(0.8 0.15 320) 28%, oklch(0.8 0.14 380) 35%);
+    background-size: 300% 300%;
+    background-position: calc(var(--px, 0.5) * 100%) calc(var(--py, 0.5) * 100%);
+  }
+  .fx-holo::after {
+    mix-blend-mode: overlay;
+    opacity: var(--hover, 0);
+    background: radial-gradient(circle at calc(var(--px, 0.5) * 100%) calc(var(--py, 0.5) * 100%), oklch(1 0 0 / 0.65), transparent 50%);
+  }
+
+  /* ── 3D 倾斜 .fx-tilt ⚡（data-tilt）：子元素 style="--depth: 40" 会浮起来 ── */
+  .fx-tilt { transform-style: preserve-3d; will-change: transform; }
+  .fx-tilt [style*="--depth"] { transform: translateZ(calc(var(--depth) * 1px)); }
+
+  /* ── 玻璃 .fx-glass：背后必须有色彩，否则只是灰 ─────────────────────────── */
+  .fx-glass {
+    background: light-dark(oklch(1 0 0 / 0.55), oklch(0.26 0.01 var(--hue) / 0.5));
+    -webkit-backdrop-filter: blur(var(--glass-blur, 18px)) saturate(1.6);
+    backdrop-filter: blur(var(--glass-blur, 18px)) saturate(1.6);
+    border: 1px solid light-dark(oklch(1 0 0 / 0.7), oklch(1 0 0 / 0.1));
+    box-shadow: var(--shadow-inset), var(--shadow-2);
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .fx-glass { background: var(--surface); }
+  }
+
+  /* ── 抬升 .fx-lift：悬停浮起；阴影用伪元素淡入，不直接动画 box-shadow ──── */
+  .fx-lift { position: relative; transition: transform var(--dur-3) var(--ease-out); }
+  .fx-lift::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: var(--shadow-3);
+    opacity: 0;
+    transition: opacity var(--dur-3) var(--ease-out);
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .fx-lift:hover { transform: translate3d(0, -3px, 0); }
+    .fx-lift:hover::after { opacity: 1; }
+  }
+
+  /* ── 下划线描绘 .fx-underline：从左画出，向右收回 ──────────────────────── */
+  .fx-underline {
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 100% 100% / 0 0.08em no-repeat;
+    transition: background-size var(--dur-3) var(--ease-out);
+  }
+  .fx-underline:hover,
+  .fx-underline:focus-visible { background-size: 100% 0.08em; background-position: 0 100%; }
+
+  /* ── 描边字 .fx-outline-text：巨字镂空 ─────────────────────────────────────
+     用八向 text-shadow 画外轮廓：可变字体（思源/Noto VF 等）笔画有重叠轮廓，
+     -webkit-text-stroke 会把字内部的重叠线也描出来，很脏。代价是填充色要等于底色。
+     确定用的是静态字体、又需要真透明时，换 .fx-outline-text.is-stroke。 */
+  .fx-outline-text {
+    --o: var(--stroke, 1.5px);
+    --oc: var(--stroke-color, var(--fg));
+    color: var(--outline-fill, var(--bg));
+    text-shadow:
+      calc(var(--o) * -1) 0 0 var(--oc), var(--o) 0 0 var(--oc),
+      0 calc(var(--o) * -1) 0 var(--oc), 0 var(--o) 0 var(--oc),
+      calc(var(--o) * -0.7) calc(var(--o) * -0.7) 0 var(--oc), calc(var(--o) * 0.7) calc(var(--o) * -0.7) 0 var(--oc),
+      calc(var(--o) * -0.7) calc(var(--o) * 0.7) 0 var(--oc), calc(var(--o) * 0.7) calc(var(--o) * 0.7) 0 var(--oc);
+  }
+  .fx-outline-text.is-stroke {
+    color: transparent;
+    text-shadow: none;
+    -webkit-text-stroke: var(--o) var(--oc);
+  }
+
+  /* ── CRT 扫描线 .fx-scanlines：赛博/复古屏幕感 ─────────────────────────── */
+  .fx-scanlines { position: relative; isolation: isolate; }
+  .fx-scanlines::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(to bottom, oklch(0 0 0 / 0.22) 0 1px, transparent 1px 3px);
+    mix-blend-mode: multiply;
+  }
+
+  /* ── 骨架屏 .fx-skeleton：形状要和真实内容一致 ─────────────────────────── */
+  .fx-skeleton {
+    border-radius: var(--radius-s);
+    background: linear-gradient(90deg, var(--surface-2) 30%, var(--surface-3) 50%, var(--surface-2) 70%);
+    background-size: 300% 100%;
+    animation: jx-fx-pan 1.6s var(--ease-in-out) infinite;
+  }
+
+  /* ── 呼吸点 .fx-pulse：在线、直播、实时状态 ────────────────────────────── */
+  .fx-pulse {
+    position: relative;
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--pulse, var(--success));
+  }
+  .fx-pulse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: jx-ping 2s var(--ease-out) infinite;
+  }
+  @keyframes jx-ping { 75%, 100% { transform: scale(2.8); opacity: 0; } }
+
+  /* ── 粘稠 .fx-gooey / 水墨边 .fx-ink：SVG 滤镜，kit.js 会自动注入定义 ──── */
+  .fx-gooey { filter: url(#jx-goo); }
+  .fx-ink { filter: url(#jx-ink); }
+
+  /* ── 自定义光标（kit.js JX.cursor() 生成），原生光标保留 ───────────────── */
+  .jx-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--z-cursor);
+    width: 36px;
+    height: 36px;
+    margin: -18px 0 0 -18px;
+    border: 1px solid color-mix(in oklch, var(--fg) 45%, transparent);
+    border-radius: 50%;
+    pointer-events: none;
+    display: grid;
+    place-items: center;
+    transition: width var(--dur-3) var(--ease-out), height var(--dur-3) var(--ease-out), margin var(--dur-3) var(--ease-out),
+      background-color var(--dur-3) var(--ease-out), border-color var(--dur-3) var(--ease-out), opacity var(--dur-2);
+    opacity: 0;
+  }
+  .jx-cursor.is-visible { opacity: 1; }
+  .jx-cursor.is-hover { width: 56px; height: 56px; margin: -28px 0 0 -28px; border-color: transparent; background: color-mix(in oklch, var(--accent) 16%, transparent); }
+  .jx-cursor.has-label { width: 84px; height: 84px; margin: -42px 0 0 -42px; border-color: transparent; background: var(--fg); }
+  .jx-cursor__label { font-size: var(--step--1); font-weight: 600; color: var(--bg); opacity: 0; transition: opacity var(--dur-2); }
+  .jx-cursor.has-label .jx-cursor__label { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-beam::before, .fx-glitch::before, .fx-glitch::after, .fx-aurora::before,
+  .fx-neon.is-flicker, .fx-gradient-text.is-flow, .fx-skeleton, .fx-pulse::after { animation: none !important; }
+  .fx-glitch::before, .fx-glitch::after { display: none; }
+  .fx-marquee { overflow-x: auto; }
+  .fx-marquee__track { animation: none !important; }
+}

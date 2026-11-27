@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>匠心样本册 — 网页设计美学与动效工艺</title>
+<meta name="description" content="匠心 JiangXin 的活体样本册：设计令牌、中文排印、交互状态、缓动曲线、特效与转场，全部可以上手试。">
+<meta name="theme-color" content="#f3f6f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1814" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23c2412d'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23fff' font-family='serif'%3E%E5%8C%A0%3C/text%3E%3C/svg%3E">
+<script>
+  /* 第一帧之前：标记 JS、恢复主题，避免闪烁；kit.js 3 秒没加载就把内容放出来 */
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    try { var t = localStorage.getItem('jx-theme'); if (t) d.setAttribute('data-theme', t); } catch (e) {}
+    setTimeout(function () { if (!window.JX) d.classList.remove('js'); }, 3000);
+  })();
+</script>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/motion.css">
+<link rel="stylesheet" href="../css/effects.css">
+<style>
+  /* ── 本页气质：亮色是青花瓷白，暗色是建盏黑釉 ───────────────────────────── */
+  :root {
+    --hue: 230;
+    --tint: 0.008;
+    --accent-h: 262;
+    --accent-c: 0.15;
+    --bg:          light-dark(oklch(0.975 calc(var(--tint) * 0.8) var(--hue)), oklch(0.16 0.012 calc(var(--hue) - 170)));
+    --surface:     light-dark(oklch(0.993 calc(var(--tint) * 0.4) var(--hue)), oklch(0.2 0.014 calc(var(--hue) - 170)));
+    --surface-2:   light-dark(oklch(0.955 var(--tint) var(--hue)),             oklch(0.235 0.015 calc(var(--hue) - 170)));
+    --surface-3:   light-dark(oklch(0.925 calc(var(--tint) * 1.2) var(--hue)), oklch(0.285 0.016 calc(var(--hue) - 170)));
+    --fg:          light-dark(oklch(0.24 0.04 var(--accent-h)),                oklch(0.93 0.015 85));
+    --fg-2:        light-dark(oklch(0.43 0.03 var(--accent-h)),                oklch(0.77 0.02 80));
+    --fg-3:        light-dark(oklch(0.53 0.02 var(--hue)),                     oklch(0.65 0.02 75));
+    --line:        light-dark(oklch(0.3 0.04 var(--accent-h) / 0.12),          oklch(0.93 0.02 80 / 0.1));
+    --line-strong: light-dark(oklch(0.3 0.04 var(--accent-h) / 0.24),          oklch(0.93 0.02 80 / 0.22));
+    --accent:       light-dark(oklch(0.47 var(--accent-c) var(--accent-h)), oklch(0.78 calc(var(--accent-c) * 0.6) calc(var(--accent-h) - 27)));
+    --accent-hover: light-dark(oklch(0.42 var(--accent-c) var(--accent-h)), oklch(0.84 calc(var(--accent-c) * 0.55) calc(var(--accent-h) - 27)));
+    --on-accent:    light-dark(oklch(0.985 0.01 var(--accent-h)),           oklch(0.17 0.02 60));
+    --accent-soft:  light-dark(oklch(0.93 calc(var(--accent-c) * 0.25) var(--accent-h)), oklch(0.3 calc(var(--accent-c) * 0.3) calc(var(--accent-h) - 27)));
+    --accent-ink:   light-dark(oklch(0.45 var(--accent-c) var(--accent-h)), oklch(0.83 calc(var(--accent-c) * 0.55) calc(var(--accent-h) - 27)));
+    --seal:    light-dark(oklch(0.55 0.19 30), oklch(0.56 0.18 31));
+    --celadon: light-dark(oklch(0.84 0.045 175), oklch(0.52 0.05 175));
+    --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, "Iowan Old Style", "Palatino Linotype", serif;
+    --rail: 88px;
+  }
+
+  body { overflow-x: clip; }
+
+  /* ── 头部 ─────────────────────────────────────────────────────────────── */
+  .top {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--z-sticky);
+    border-bottom: 1px solid transparent;
+  }
+  .top.is-scrolled {
+    background: color-mix(in oklch, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    border-bottom-color: var(--line);
+  }
+  .top__in {
+    display: flex;
+    align-items: center;
+    gap: var(--space-l);
+    height: 64px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--fg);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-1);
+    letter-spacing: 0.08em;
+  }
+  .seal {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 3px;
+    background: var(--seal);
+    color: oklch(0.98 0.01 60);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: 0;
+    transform: rotate(-3deg);
+  }
+  .nav {
+    display: flex;
+    gap: var(--space-m);
+    margin-left: auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+    font-size: var(--step--1);
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { color: var(--fg-2); text-decoration: none; white-space: nowrap; padding-block: 6px; }
+  .nav a:hover { color: var(--fg); }
+  .nav .sep { width: 1px; background: var(--line-strong); margin-block: 8px; }
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 50%;
+    color: var(--fg);
+    transition: background-color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+  }
+  .icon-btn:hover { background: var(--surface-2); }
+  .icon-btn:active { transform: scale(0.94); }
+  .icon-btn svg { transition: transform var(--dur-5) var(--ease-out-expo); }
+  [data-theme="dark"] .icon-btn svg { transform: rotate(180deg); }
+
+  /* ── 首屏 ─────────────────────────────────────────────────────────────── */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    min-height: 100svh;
+    display: grid;
+    align-items: end;
+    padding-block: 120px clamp(48px, 8vh, 96px);
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 28%;
+    background: linear-gradient(to bottom, transparent, var(--bg));
+    pointer-events: none;
+  }
+  .hero__in {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-xl);
+  }
+  .hero__title {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    writing-mode: vertical-rl;
+    font-size: min(30vh, 19vw, 17rem);
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .hero__kicker {
+    font-size: var(--step--1);
+    color: var(--fg-2);
+    letter-spacing: 0.12em;
+    margin-bottom: var(--space-m);
+  }
+  .hero__lede {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    font-weight: 600;
+    line-height: 1.32;
+    max-width: 12em;
+  }
+  .hero__sub {
+    margin-top: var(--space-m);
+    max-width: 30em;
+    color: var(--fg-2);
+  }
+  .hero__actions { margin-top: var(--space-xl); --cluster: var(--space-m); }
+  .hero__poem {
+    position: absolute;
+    right: calc(var(--gutter) + min(30vh, 19vw, 17rem) + 24px);
+    top: 128px;
+    z-index: 1;
+    writing-mode: vertical-rl;
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    letter-spacing: 0.5em;
+    color: var(--fg-3);
+  }
+  .scroll-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: var(--space-2xl);
+    font-size: var(--step--1);
+    color: var(--fg-3);
+    text-decoration: none;
+  }
+  .scroll-cue:hover { color: var(--fg); }
+  .scroll-cue i {
+    position: relative;
+    width: 1px;
+    height: 40px;
+    background: var(--line-strong);
+    overflow: hidden;
+  }
+  .scroll-cue i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--fg);
+    animation: cue 2.4s var(--ease-in-out) infinite;
+  }
+  @keyframes cue { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(100%); } }
+
+  /* ── 按钮 ─────────────────────────────────────────────────────────────── */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    min-height: 46px;
+    padding: 0 1.4em;
+    border-radius: 6px;
+    font-size: var(--step-0);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out),
+      border-color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+  }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn--primary { background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-inset); }
+  .btn--primary:hover { background: var(--accent-hover); }
+  .btn--line { color: var(--fg); border: 1px solid var(--line-strong); }
+  .btn--line:hover { background: var(--surface-2); border-color: var(--fg-3); }
+  .btn--quiet { color: var(--fg); padding-inline: 0.2em; min-height: 46px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn[aria-busy="true"] { color: transparent; pointer-events: none; }
+  .btn[aria-busy="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--on-accent);
+    border-right-color: transparent;
+    animation: jx-spin 700ms linear infinite;
+  }
+
+  /* ── 章节骨架：左侧竖排章节名 ─────────────────────────────────────────── */
+  .chapter {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    gap: var(--space-xl);
+    padding-block: var(--section);
+    border-top: 1px solid var(--line);
+  }
+  .chapter__name {
+    position: sticky;
+    top: 104px;
+    align-self: start;
+    writing-mode: vertical-rl;
+    font-size: var(--step-3);
+    font-weight: 700;
+    letter-spacing: 0.3em;
+  }
+  .chapter__name small {
+    display: block;
+    margin-top: 0.6em;
+    font-family: var(--font-sans);
+    font-size: var(--step--2);
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    color: var(--fg-3);
+  }
+  .chapter__intro {
+    max-width: 36em;
+    font-size: var(--step-1);
+    color: var(--fg-2);
+    margin-bottom: var(--space-2xl);
+  }
+  .chapter__intro strong { color: var(--fg); }
+
+  /* 铁律 */
+  .rules {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: var(--space-2xl) var(--space-xl);
+  }
+  .rule h3 { font-size: var(--step-3); margin-bottom: var(--space-xs); }
+  .rule p { color: var(--fg-2); max-width: 22em; }
+  .rule--wide { grid-column: 1 / -1; }
+  .rule--wide h3 { font-size: var(--step-5); max-width: 14em; }
+
+  /* 字 */
+  .specimen { display: grid; gap: var(--space-m); }
+  .specimen__row {
+    display: grid;
+    grid-template-columns: 9.5em minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-m);
+    padding-bottom: var(--space-m);
+    border-bottom: 1px solid var(--line);
+  }
+  .specimen__row code { background: none; padding: 0; color: var(--fg-3); font-size: var(--step--1); }
+  .specimen__row code b { display: block; font-weight: 400; color: var(--fg-3); font-family: var(--font-sans); }
+  .specimen__row span { font-family: var(--font-display); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+  .body-demo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+    gap: var(--space-xl);
+    margin-top: var(--space-2xl);
+  }
+  .body-demo h3 { font-size: var(--step-1); margin-bottom: var(--space-xs); }
+  .body-demo p { color: var(--fg-2); }
+
+  /* 色 */
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--space-s);
+  }
+  .swatch { display: grid; gap: 8px; font-size: var(--step--1); }
+  .swatch i {
+    display: block;
+    height: 88px;
+    border-radius: var(--radius-m);
+    background: var(--c);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .swatch code { background: none; padding: 0; color: var(--fg); }
+  .swatch output { color: var(--fg-3); font-variant-numeric: tabular-nums; font-size: var(--step--2); }
+  .knobs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+    gap: var(--space-m) var(--space-xl);
+    margin-top: var(--space-2xl);
+    padding: var(--space-l);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+  }
+  .knob { display: grid; gap: 8px; }
+  .knob label { display: flex; justify-content: space-between; font-size: var(--step--1); color: var(--fg-2); }
+  .knob output { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .knob input { width: 100%; height: 32px; margin: 0; accent-color: var(--accent); }
+  .knobs__foot { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: var(--space-m); flex-wrap: wrap; color: var(--fg-3); font-size: var(--step--1); }
+
+  /* 交互 */
+  .lab { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-m); }
+  .panel {
+    grid-column: span 6;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-l);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+  }
+  .panel h3 { font-size: var(--step-1); margin-bottom: 6px; }
+  .panel > p { color: var(--fg-2); font-size: var(--step--1); margin-bottom: var(--space-m); }
+  .panel--full { grid-column: 1 / -1; }
+  .panel.s7 { grid-column: span 7; }
+  .panel.s5 { grid-column: span 5; }
+  .states {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: var(--space-m) var(--space-s);
+    margin-top: auto;
+    padding-top: var(--space-l);
+  }
+  .states figure { display: grid; justify-items: start; gap: 10px; margin: 0; }
+  .states .btn { min-height: 38px; padding: 0 1.1em; font-size: var(--step--1); pointer-events: none; }
+  .states figcaption { font-size: var(--step--1); color: var(--fg-3); line-height: 1.5; }
+  .btn--primary.is-hover { background: var(--accent-hover); }
+  .btn.is-press { transform: scale(0.97); background: var(--accent-hover); }
+  .btn.is-focus { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+  .btn.is-disabled { opacity: 0.45; }
+  .switch-row { display: flex; align-items: center; gap: var(--space-s); }
+  .switch {
+    --w: 54px;
+    --h: 32px;
+    position: relative;
+    flex: none;
+    width: var(--w);
+    height: var(--h);
+    border-radius: 999px;
+    background: var(--surface-3);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    transition: background-color var(--dur-2) var(--ease-out);
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: calc(var(--h) - 6px);
+    height: calc(var(--h) - 6px);
+    border-radius: 50%;
+    background: oklch(1 0 0);
+    box-shadow: 0 1px 3px oklch(0 0 0 / 0.25);
+    transition: transform var(--dur-spring) var(--ease-spring-snappy);
+  }
+  .switch[aria-checked="true"] { background: var(--accent); box-shadow: none; }
+  .switch[aria-checked="true"]::after { transform: translateX(calc(var(--w) - var(--h))); }
+  .field { display: grid; gap: 6px; max-width: 360px; }
+  .field label { font-size: var(--step--1); font-weight: 600; }
+  .field input {
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    font-size: 16px;
+    transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+  }
+  .field input:hover { border-color: var(--fg-3); }
+  .field input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .field input[aria-invalid="true"] { border-color: var(--danger); }
+  .field .hint { font-size: var(--step--1); color: var(--fg-3); min-height: 1.6em; }
+  .field .hint.is-error { color: var(--danger); }
+  .magnet {
+    display: grid;
+    place-items: center;
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    background: var(--fg);
+    color: var(--bg);
+    font-weight: 600;
+    margin: var(--space-s) auto;
+  }
+  .magnet-zone { flex: 1; display: grid; place-items: center; padding: var(--space-m); }
+  .spot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-s); }
+  .spot {
+    padding: var(--space-m);
+    min-height: 150px;
+    border-radius: var(--radius-m);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .spot h4 { font-size: var(--step-0); margin-bottom: 6px; }
+  .spot p { font-size: var(--step--1); color: var(--fg-2); }
+  .tilt-stage { flex: 1; display: grid; place-items: center; padding: var(--space-m) 0; perspective: 1000px; }
+  .relic {
+    position: relative;
+    width: min(280px, 100%);
+    aspect-ratio: 5 / 7;
+    border-radius: 18px;
+    padding: 24px;
+    display: grid;
+    align-content: space-between;
+    color: oklch(0.95 0.02 80);
+    background:
+      radial-gradient(60% 45% at 50% 108%, oklch(0.62 0.07 232 / 0.55), transparent 70%),
+      radial-gradient(circle at 37% 41%, oklch(0.82 0.05 230 / 0.32) 0 1.2px, transparent 2px) 0 0 / 29px 31px,
+      radial-gradient(circle at 63% 58%, oklch(0.84 0.07 85 / 0.22) 0 1px, transparent 1.8px) 7px 11px / 19px 23px,
+      radial-gradient(circle at 21% 77%, oklch(0.8 0.05 220 / 0.26) 0 1.4px, transparent 2.2px) 13px 5px / 41px 37px,
+      radial-gradient(120% 90% at 50% 0%, oklch(0.3 0.03 55), oklch(0.12 0.01 50));
+    box-shadow: 0 30px 60px -20px oklch(0.1 0.02 50 / 0.6), inset 0 1px 0 oklch(1 0 0 / 0.12);
+  }
+  .relic h4 { font-family: var(--font-display); font-size: var(--step-3); color: inherit; }
+  .relic p { font-size: var(--step--1); opacity: 0.75; }
+  .relic .seal { transform: none; }
+
+  /* 动效 */
+  .ease-lab { display: grid; gap: 14px; }
+  .ease-row { display: grid; grid-template-columns: 12em minmax(0, 1fr); align-items: center; gap: var(--space-m); }
+  .ease-row code { background: none; padding: 0; font-size: var(--step--1); color: var(--fg-2); }
+  .ease-track {
+    container-type: inline-size;
+    position: relative;
+    height: 2px;
+    background: var(--line);
+    border-radius: 2px;
+  }
+  .ease-dot {
+    position: absolute;
+    left: 0;
+    top: -6px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    transition: transform var(--t, 900ms) var(--e);
+  }
+  .ease-lab.is-on .ease-dot { transform: translateX(calc(100cqi - 14px)); }
+  .ease-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-m); margin-top: var(--space-m); flex-wrap: wrap; }
+  .ease-foot p { color: var(--fg-3); font-size: var(--step--1); }
+  .quote {
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    font-weight: 600;
+    line-height: 1.3;
+    max-width: 13em;
+    text-wrap: balance;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    gap: var(--space-l);
+    margin-top: var(--space-2xl);
+  }
+  .stat b { display: block; font-family: var(--font-display); font-size: var(--step-6); line-height: 1; font-weight: 600; }
+  .stat span { display: block; margin-top: 10px; color: var(--fg-2); font-size: var(--step--1); }
+  .scramble-line { font-family: var(--font-display); font-size: var(--step-3); font-weight: 600; cursor: default; }
+
+  /* 特效墙 */
+  .wall {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: 176px;
+    grid-auto-flow: dense;
+    gap: 12px;
+  }
+  .tile {
+    position: relative;
+    grid-column: span 2;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 20px;
+    overflow: hidden;
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--fg);
+  }
+  .tile--dark { color-scheme: dark; background: oklch(0.15 0.015 260); color: var(--fg); }
+  .tile.w3 { grid-column: span 3; }
+  .tile.w6 { grid-column: span 6; }
+  .tile.h2 { grid-row: span 2; }
+  .tile figcaption { position: relative; z-index: 2; display: flex; justify-content: space-between; gap: 12px; font-size: var(--step--2); color: var(--fg-3); min-width: 0; }
+  .tile figcaption code { background: none; padding: 0; color: inherit; font-size: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile figcaption span { white-space: nowrap; }
+  .tile__show { position: relative; z-index: 1; display: grid; place-items: center; min-height: 0; }
+  .neon-word { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 700; letter-spacing: 0.08em; }
+  .glitch-word { font-family: var(--font-mono); font-size: clamp(1.15rem, 3.6vw, 2.6rem); font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }
+  .ink-word { font-family: var(--font-display); font-size: clamp(7rem, 14vw, 11rem); font-weight: 700; line-height: 1; }
+  .outline-word { font-family: var(--font-display); font-size: clamp(3rem, 6vw, 4.5rem); font-weight: 700; }
+  .glass-stage { position: absolute; inset: 0; --a1: oklch(0.7 0.16 262 / 0.75); --a2: oklch(0.82 0.09 175 / 0.8); --a3: oklch(0.72 0.15 30 / 0.6); }
+  .glass-card { position: relative; z-index: 1; align-self: center; justify-self: center; width: min(78%, 360px); padding: 22px 24px; border-radius: var(--radius-l); }
+  .glass-card b { display: block; font-family: var(--font-display); font-size: var(--step-2); }
+  .glass-card span { font-size: var(--step--1); color: var(--fg-2); }
+  .goo { position: relative; width: 170px; height: 90px; scale: var(--goo-scale, 1); }
+  .goo i { position: absolute; top: 25px; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); }
+  .goo i:nth-child(1) { left: 20px; animation: goo-a 3.2s var(--ease-in-out) infinite; }
+  .goo i:nth-child(2) { left: 65px; width: 44px; height: 44px; top: 23px; }
+  .goo i:nth-child(3) { left: 110px; animation: goo-b 3.2s var(--ease-in-out) infinite; }
+  @keyframes goo-a { 50% { transform: translateX(46px); } }
+  @keyframes goo-b { 50% { transform: translateX(-46px); } }
+  .live { display: inline-flex; align-items: center; gap: 12px; font-size: var(--step-1); font-weight: 600; }
+  .crt { font-family: var(--font-mono); font-size: var(--step-1); color: oklch(0.85 0.17 150); text-shadow: 0 0 12px oklch(0.85 0.17 150 / 0.5); line-height: 1.5; }
+  .marquee-item { font-family: var(--font-display); font-size: var(--step-3); font-weight: 600; white-space: nowrap; color: var(--fg-2); }
+  .marquee-item:nth-child(3n) { color: var(--accent-ink); }
+
+  /* 继续 */
+  .onward { display: grid; border-top: 1px solid var(--line); }
+  .onward a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: baseline;
+    gap: var(--space-l);
+    padding: var(--space-xl) 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .onward b {
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    font-weight: 600;
+    line-height: 1.15;
+    transition: transform var(--dur-4) var(--ease-out-expo), color var(--dur-3) var(--ease-out);
+  }
+  .onward span { color: var(--fg-2); max-width: 26em; }
+  @media (hover: hover) {
+    .onward a:hover b { transform: translateX(16px); color: var(--accent-ink); }
+  }
+
+  .foot { padding-block: var(--space-2xl); color: var(--fg-3); font-size: var(--step--1); display: flex; justify-content: space-between; gap: var(--space-m); flex-wrap: wrap; }
+
+  /* ── 窄屏 ─────────────────────────────────────────────────────────────── */
+  @media (max-width: 900px) {
+    .nav { display: none; }
+    .top__in { justify-content: space-between; }
+    .chapter { grid-template-columns: minmax(0, 1fr); gap: var(--space-l); }
+    .chapter__name { position: static; writing-mode: horizontal-tb; letter-spacing: 0.2em; }
+    .chapter__name small { display: inline; margin: 0 0 0 0.8em; }
+    .panel, .panel.s7, .panel.s5 { grid-column: 1 / -1; }
+    .spot-grid { grid-template-columns: minmax(0, 1fr); }
+    .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 160px; }
+    .tile, .tile.w3 { grid-column: span 1; padding: 16px; }
+    .tile.w6, .tile.wide-m { grid-column: span 2; }
+    .tile figcaption span { display: none; }
+    .tile .live { font-size: var(--step-0); }
+    .goo { --goo-scale: 0.72; }
+    .onward a { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+  }
+  @media (max-width: 720px) {
+    .hero { align-items: end; }
+    .hero__in { grid-template-columns: minmax(0, 1fr); }
+    .hero__title { grid-column: 1; grid-row: auto; writing-mode: horizontal-tb; font-size: var(--step-7); letter-spacing: 0.06em; margin: 0; }
+    .hero__poem { display: none; }
+    .specimen__row, .ease-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  }
+</style>
+<script src="../js/kit.js" defer></script>
+<script src="../js/transitions.js" defer></script>
+<script src="../js/shader-bg.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<div class="jx-scroll-progress" data-scroll-progress aria-hidden="true"></div>
+
+<header class="top" data-header="auto-hide">
+  <div class="container-wide top__in">
+    <a class="brand" href="#main"><span class="seal fx-ink" aria-hidden="true">匠</span>匠心</a>
+    <nav class="nav" aria-label="章节">
+      <a href="#rules">铁律</a>
+      <a href="#type">字</a>
+      <a href="#color">色</a>
+      <a href="#touch">交互</a>
+      <a href="#motion">动效</a>
+      <a href="#fx">特效</a>
+      <span class="sep" aria-hidden="true"></span>
+      <a href="transitions.html">转场实验室</a>
+      <a href="styles.html">风格图鉴</a>
+      <a href="../templates/three-hero.html">三维舞台</a>
+    </nav>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="深色模式">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <p class="hero__poem" aria-hidden="true">雨过天青云破处</p>
+    <div class="container-wide hero__in">
+      <h1 class="hero__title" id="hero-title" data-split="chars" style="--split-stagger: 160ms; --split-blur: 14px; --split-dur: 1400ms; --split-delay: 200ms">匠心</h1>
+      <div class="hero__copy">
+        <p class="hero__kicker jx-in" style="--d: 500ms">网页设计美学与动效工艺</p>
+        <p class="hero__lede jx-in" style="--d: 620ms">把审美写成规则，<br>把动效做成工艺。</p>
+        <p class="hero__sub jx-in" style="--d: 760ms">这是匠心的活体样本册。每一条规则都能在这页上摸到：拖动调色旋钮，看缓动曲线赛跑，把指针移到卡片上，或者切换一下深色模式。</p>
+        <div class="cluster hero__actions jx-in" style="--d: 880ms">
+          <a class="btn btn--primary" href="transitions.html" data-magnetic="0.25">进转场实验室</a>
+          <a class="btn btn--quiet fx-underline" href="styles.html">翻风格图鉴</a>
+        </div>
+        <a class="scroll-cue jx-in" style="--d: 1100ms" href="#rules"><i aria-hidden="true"></i>向下翻阅</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-wide chapter" id="rules" aria-labelledby="rules-name">
+    <h2 class="chapter__name" id="rules-name">铁律<small>原则</small></h2>
+    <div>
+      <p class="chapter__intro" data-reveal>审美不是灵感，是一组能被检查的决定。下面六条，是每次动手前先过一遍的。</p>
+      <div class="rules" data-stagger="90">
+        <article class="rule rule--wide" data-reveal><h3>一处惊艳，其余安静。</h3><p>把大胆花在一个地方：一个首屏、一次转场、一个三维物件。周围的一切都要退后，给它让出舞台。</p></article>
+        <article class="rule" data-reveal><h3>先内容，后装饰</h3><p>先把要说的话写清楚、写真实，再决定它长什么样。假文案会让设计也变假。</p></article>
+        <article class="rule" data-reveal><h3>一个强调色</h3><p>第二个强调色出现之前，先试试字重、字号和留白能不能把层级拉开。</p></article>
+        <article class="rule" data-reveal><h3>字体就是性格</h3><p>标题字体是页面的脸。选它的理由要说得出来，而不是“大家都用”。</p></article>
+        <article class="rule" data-reveal><h3>留白是材料</h3><p>拥挤显得廉价。区块之间舍得给空间，层级靠距离拉开，而不是堆边框。</p></article>
+        <article class="rule" data-reveal><h3>动效解释变化</h3><p>每段动画都要回答：它告诉了用户什么？答不上来，就删掉。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-wide chapter" id="type" aria-labelledby="type-name">
+    <h2 class="chapter__name" id="type-name">字<small>排印</small></h2>
+    <div>
+      <p class="chapter__intro" data-reveal>流式字阶：从 360px 到 1440px 平滑插值，不写断点。中文标题不收字距，正文行高 1.8，强调用着重号而不是伪斜体。</p>
+      <div class="specimen">
+        <div class="specimen__row" data-reveal><code>--step-6<b data-px="--step-6"></b></code><span style="font-size: var(--step-6)">雨过天青云破处</span></div>
+        <div class="specimen__row" data-reveal><code>--step-5<b data-px="--step-5"></b></code><span style="font-size: var(--step-5)">这般颜色做将来</span></div>
+        <div class="specimen__row" data-reveal><code>--step-4<b data-px="--step-4"></b></code><span style="font-size: var(--step-4)">一器成，七十二道工序</span></div>
+        <div class="specimen__row" data-reveal><code>--step-3<b data-px="--step-3"></b></code><span style="font-size: var(--step-3)">Glaze, kiln &amp; patience 釉与火</span></div>
+        <div class="specimen__row" data-reveal><code>--step-2<b data-px="--step-2"></b></code><span style="font-size: var(--step-2)">标题用宋体，正文用黑体，数字用等宽 2026</span></div>
+        <div class="specimen__row" data-reveal><code>--step-1<b data-px="--step-1"></b></code><span style="font-size: var(--step-1)">小标题、引言与导语的字号</span></div>
+      </div>
+      <div class="body-demo">
+        <div data-reveal>
+          <h3>中文正文</h3>
+          <p>好的中文排版，先管住三件事：每行三十到四十个字；行高给到 1.7 以上；标点不出现在行首。强调时用<em>着重号</em>，因为中文没有斜体，浏览器硬斜出来的字是歪的。中英混排时，English 与数字 2026 两侧留出一点空隙。</p>
+        </div>
+        <div data-reveal>
+          <h3>Latin body</h3>
+          <p lang="en">Keep lines under seventy-five characters, give serif text a touch more leading than sans, and let headings balance their lines with <code>text-wrap: balance</code>. Large display type tightens its tracking; Chinese display type does not.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-wide chapter" id="color" aria-labelledby="color-name">
+    <h2 class="chapter__name" id="color-name">色<small>令牌</small></h2>
+    <div>
+      <p class="chapter__intro" data-reveal>整页只认语义色。<strong>拖动下面四个旋钮</strong>，你会看到整页一起换气质，连首屏的釉面也跟着变——因为没有一个颜色是写死的。</p>
+      <div class="swatches" data-stagger="40">
+        <div class="swatch" data-reveal style="--c: var(--bg)"><i></i><code>--bg</code><output data-color="--bg"></output></div>
+        <div class="swatch" data-reveal style="--c: var(--surface-2)"><i></i><code>--surface-2</code><output data-color="--surface-2"></output></div>
+        <div class="swatch" data-reveal style="--c: var(--fg)"><i></i><code>--fg</code><output data-color="--fg"></output></div>
+        <div class="swatch" data-reveal style="--c: var(--fg-2)"><i></i><code>--fg-2</code><output data-color="--fg-2"></output></div>
+        <div class="swatch" data-reveal style="--c: var(--accent)"><i></i><code>--accent</code><output data-color="--accent"></output></div>
+        <div class="swatch" data-reveal style="--c: var(--accent-soft)"><i></i><code>--accent-soft</code><output data-color="--accent-soft"></output></div>
+        <div class="swatch" data-reveal style="--c: var(--seal)"><i></i><code>--seal</code><output data-color="--seal"></output></div>
+        <div class="swatch" data-reveal style="--c: var(--celadon)"><i></i><code>--celadon</code><output data-color="--celadon"></output></div>
+      </div>
+      <form class="knobs" data-reveal aria-label="调色旋钮" onsubmit="return false">
+        <div class="knob"><label for="k-accent-h">强调色相 <output id="o-accent-h">262</output></label><input id="k-accent-h" type="range" min="0" max="360" step="1" value="262" data-var="--accent-h"></div>
+        <div class="knob"><label for="k-accent-c">强调彩度 <output id="o-accent-c">0.15</output></label><input id="k-accent-c" type="range" min="0.02" max="0.24" step="0.01" value="0.15" data-var="--accent-c"></div>
+        <div class="knob"><label for="k-hue">中性色相 <output id="o-hue">230</output></label><input id="k-hue" type="range" min="0" max="360" step="1" value="230" data-var="--hue"></div>
+        <div class="knob"><label for="k-tint">中性彩度 <output id="o-tint">0.008</output></label><input id="k-tint" type="range" min="0" max="0.04" step="0.002" value="0.008" data-var="--tint"></div>
+        <div class="knobs__foot"><span>改的是 :root 上的四个变量，组件一行没动。</span><button class="btn btn--line" type="reset" id="knob-reset">还原</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="container-wide chapter" id="touch" aria-labelledby="touch-name">
+    <h2 class="chapter__name" id="touch-name">交互<small>状态</small></h2>
+    <div>
+      <p class="chapter__intro" data-reveal>每个可点的东西都有五种状态：常态、悬停、按下、焦点、禁用。用 Tab 键走一遍这一节，焦点环一直看得见。</p>
+      <div class="lab">
+        <div class="panel" data-reveal>
+          <h3>按钮</h3>
+          <p>按下缩到 0.97；加载时保持宽度不跳；禁用就真的像点不了。</p>
+          <div class="cluster">
+            <button class="btn btn--primary" type="button" id="save-btn">保存修改</button>
+            <button class="btn btn--line" type="button">取消</button>
+            <button class="btn btn--primary" type="button" disabled>已售罄</button>
+          </div>
+        </div>
+        <div class="panel" data-reveal>
+          <h3>开关与输入</h3>
+          <p>开关用 snappy 弹簧；输入框离开时才校验，错误信息说清楚怎么改。</p>
+          <div class="switch-row"><button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="sw-label" id="sw"></button><span id="sw-label">每周发送设计周报</span></div>
+          <div class="field" style="margin-top: 20px">
+            <label for="email">工作邮箱</label>
+            <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="name@studio.cn" aria-describedby="email-hint">
+            <span class="hint" id="email-hint">只用来发周报，不会给第三方。</span>
+          </div>
+        </div>
+        <div class="panel" data-reveal>
+          <h3>磁吸</h3>
+          <p>指针靠近时按钮被轻轻吸过去，离开时用阻尼回弹。只在鼠标设备上生效。</p>
+          <div class="magnet-zone"><button class="magnet" type="button" data-magnetic="0.4"><span data-magnetic-inner>靠近我</span></button></div>
+        </div>
+        <div class="panel" data-reveal>
+          <h3>三维倾斜与镭射</h3>
+          <p>卡片跟着指针倾斜，标题浮在卡面之上，釉斑随角度泛出彩光。</p>
+          <div class="tilt-stage">
+            <div class="relic fx-tilt fx-holo" data-tilt="12">
+              <span class="seal" style="--depth: 30" aria-hidden="true">匠</span>
+              <div style="--depth: 50"><h4>油滴天目</h4><p>黑釉上浮着银蓝色的斑点，转动时会变色。</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="panel panel--full" data-reveal>
+          <h3>聚光灯</h3>
+          <p>同一组卡片共用一束光：指针在哪，附近的边框就亮到哪。</p>
+          <div class="spot-grid" data-spotlight="group">
+            <div class="spot fx-spotlight" data-spotlight-item><h4>悬停只给能悬停的设备</h4><p>用 (hover: hover) 包住悬停样式，手机上不会卡在悬停态。</p></div>
+            <div class="spot fx-spotlight" data-spotlight-item><h4>按下要有回应</h4><p>一百毫秒内给反馈：变色、缩放、或者出现加载态。</p></div>
+            <div class="spot fx-spotlight" data-spotlight-item><h4>焦点永远看得见</h4><p>不准只写 outline: none。键盘用户靠它找到自己在哪。</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-wide chapter" id="motion" aria-labelledby="motion-name">
+    <h2 class="chapter__name" id="motion-name">动效<small>时间</small></h2>
+    <div>
+      <p class="chapter__intro" data-reveal>同样 900 毫秒，曲线不同，性格完全不同。按“播放”让五条曲线赛跑：弹簧会冲过终点再回来。</p>
+      <div class="ease-lab" id="ease-lab" data-reveal>
+        <div class="ease-row"><code>--ease-out</code><div class="ease-track"><i class="ease-dot" style="--e: var(--ease-out)"></i></div></div>
+        <div class="ease-row"><code>--ease-out-expo</code><div class="ease-track"><i class="ease-dot" style="--e: var(--ease-out-expo)"></i></div></div>
+        <div class="ease-row"><code>--ease-in-out</code><div class="ease-track"><i class="ease-dot" style="--e: var(--ease-in-out)"></i></div></div>
+        <div class="ease-row"><code>--ease-spring-snappy</code><div class="ease-track"><i class="ease-dot" style="--e: var(--ease-spring-snappy)"></i></div></div>
+        <div class="ease-row"><code>--ease-spring-bouncy</code><div class="ease-track"><i class="ease-dot" style="--e: var(--ease-spring-bouncy); --t: 1100ms"></i></div></div>
+      </div>
+      <div class="ease-foot"><p>进入用减速曲线，离开用加速曲线；屏内移动用 in-out；线性只留给进度条和匀速旋转。</p><button class="btn btn--primary" type="button" id="ease-play">播放</button></div>
+
+      <div style="margin-top: var(--space-3xl)">
+        <p class="quote" data-split="chars" id="quote">好的动效，让人感觉不到动效。</p>
+        <div class="cluster" style="margin-top: var(--space-m)"><button class="btn btn--line" type="button" id="replay">重播拆字</button><span class="scramble-line" data-scramble="hover" tabindex="0">悬停解码 JIANGXIN</span></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat" data-reveal><b data-count="25">25</b><span>个特效类，挑一到三个用</span></div>
+        <div class="stat" data-reveal><b data-count="8">8</b><span>种页面转场与布局动画</span></div>
+        <div class="stat" data-reveal><b data-count="8">8</b><span>种 WebGL 图片转场</span></div>
+        <div class="stat" data-reveal><b data-count="24">24</b><span>种 UI 风格配方</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-wide chapter" id="fx" aria-labelledby="fx-name">
+    <h2 class="chapter__name" id="fx-name">特效<small>点睛</small></h2>
+    <div>
+      <p class="chapter__intro" data-reveal>每块都是一个可以单独拿走的 class。<strong>一页挑一到三个</strong>，全上就成了特效展销会。</p>
+      <div class="wall">
+        <figure class="tile w3 h2 fx-grain wide-m" style="--grain: 0.2">
+          <div class="glass-stage fx-aurora" aria-hidden="true"></div>
+          <div class="glass-card fx-glass"><b>玻璃</b><span>背后得有颜色，模糊才有意义。底下还铺了一层颗粒，渐变不起色带。</span></div>
+          <figcaption><code>.fx-glass .fx-aurora .fx-grain</code></figcaption>
+        </figure>
+        <figure class="tile w3 tile--dark">
+          <div class="tile__show"><span class="neon-word fx-neon is-flicker" style="--neon: oklch(0.88 0.13 330)">夜航</span></div>
+          <figcaption><code>.fx-neon</code><span>只放暗底上</span></figcaption>
+        </figure>
+        <figure class="tile w3 tile--dark">
+          <div class="tile__show"><span class="glitch-word fx-glitch" data-text="SIGNAL LOST">SIGNAL LOST</span></div>
+          <figcaption><code>.fx-glitch</code><span>大部分时间静止</span></figcaption>
+        </figure>
+        <figure class="tile h2">
+          <div class="tile__show"><span class="ink-word fx-ink">墨</span></div>
+          <figcaption><code>.fx-ink</code><span>SVG 湍流位移</span></figcaption>
+        </figure>
+        <figure class="tile fx-beam" style="--beam-color: var(--accent)">
+          <div class="tile__show"><b style="font-family: var(--font-display); font-size: var(--step-2)">流光边框</b></div>
+          <figcaption><code>.fx-beam</code><span>@property 转角度</span></figcaption>
+        </figure>
+        <figure class="tile">
+          <div class="tile__show"><span class="outline-word fx-outline-text" style="--stroke-color: var(--accent); --outline-fill: var(--surface)">镂空</span></div>
+          <figcaption><code>.fx-outline-text</code></figcaption>
+        </figure>
+        <figure class="tile">
+          <div class="tile__show"><div class="goo fx-gooey" aria-hidden="true"><i></i><i></i><i></i></div></div>
+          <figcaption><code>.fx-gooey</code><span>相融的液滴</span></figcaption>
+        </figure>
+        <figure class="tile fx-grid" style="--grid-size: 28px">
+          <div class="tile__show"><b style="font-size: var(--step-1)">网格底</b></div>
+          <figcaption><code>.fx-grid</code><span>中心实、四周虚</span></figcaption>
+        </figure>
+        <figure class="tile">
+          <div class="tile__show"><button class="btn btn--primary fx-shine" type="button">悬停扫光</button></div>
+          <figcaption><code>.fx-shine</code></figcaption>
+        </figure>
+        <figure class="tile tile--dark fx-scanlines">
+          <div class="tile__show"><p class="crt">&gt; 系统就绪<br>&gt; 载入釉色 ███▒</p></div>
+          <figcaption><code>.fx-scanlines</code></figcaption>
+        </figure>
+        <figure class="tile">
+          <div class="tile__show"><span class="live"><i class="fx-pulse" aria-hidden="true"></i><span><span data-count="2413">2413</span> 人正在看</span></span></div>
+          <figcaption><code>.fx-pulse</code><span>实时状态</span></figcaption>
+        </figure>
+        <figure class="tile w6">
+          <div class="tile__show">
+            <div data-marquee="50" style="width: 100%">
+              <div class="fx-marquee__track">
+                <span class="marquee-item">极简瑞士</span><span class="marquee-item">编辑杂志</span><span class="marquee-item">新中式</span><span class="marquee-item">侘寂</span><span class="marquee-item">新野兽派</span><span class="marquee-item">赛博霓虹</span><span class="marquee-item">便当格</span><span class="marquee-item">极光渐变</span><span class="marquee-item">全息镭射</span><span class="marquee-item">复古未来</span><span class="marquee-item">国潮</span><span class="marquee-item">包豪斯</span>
+              </div>
+            </div>
+          </div>
+          <figcaption><code>data-marquee</code><span>按像素速度匀速，悬停暂停</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-wide chapter" aria-labelledby="more-name">
+    <h2 class="chapter__name" id="more-name">续<small>继续翻</small></h2>
+    <nav class="onward" aria-label="其他样本">
+      <a href="transitions.html" data-reveal><b>转场实验室</b><span>圆形扩散、幕布、方块溶解、共享元素变形、FLIP，以及水墨晕染、涟漪、故障等 WebGL 图片转场。</span></a>
+      <a href="styles.html" data-reveal><b>风格图鉴</b><span>二十四种 UI 风格，每种一张样张：配色、字体、签名细节，照着就能做。</span></a>
+      <a href="../templates/three-hero.html" data-reveal><b>三维舞台</b><span>Three.js 首屏：釉面材质、环境光照、色调映射、鼠标视差与性能降级。</span></a>
+    </nav>
+  </section>
+</main>
+
+<footer class="container-wide foot">
+  <span>匠心 JiangXin 1.0，MIT 许可</span>
+  <span>本页只用了 tokens.css 里的变量和 assets 里的四个脚本。</span>
+</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var root = document.documentElement;
+
+    /* 首屏釉面：亮色流动青瓷，暗色是黑釉上的兔毫光 */
+    JX.shaderBg(document.querySelector('.hero'), {
+      preset: { light: 'flow', dark: 'aurora' },
+      colors: {
+        light: ['oklch(0.975 0.006 230)', 'oklch(0.9 0.04 200)', 'oklch(0.85 0.06 255)', 'oklch(0.99 0.005 90)'],
+        dark: ['oklch(0.16 0.012 60)', 'oklch(0.7 0.09 230)', 'oklch(0.68 0.1 80)', 'oklch(0.6 0.08 190)']
+      },
+      intensity: 0.8,
+      speed: 0.8
+    });
+
+    /* 字号读数 */
+    function px() {
+      document.querySelectorAll('[data-px]').forEach(function (b) {
+        var probe = document.createElement('span');
+        probe.style.fontSize = 'var(' + b.getAttribute('data-px') + ')';
+        document.body.appendChild(probe);
+        b.textContent = Math.round(parseFloat(getComputedStyle(probe).fontSize)) + 'px';
+        probe.remove();
+      });
+    }
+    px();
+    window.addEventListener('resize', px);
+
+    /* 色值读数 */
+    function readColors() {
+      document.querySelectorAll('[data-color]').forEach(function (o) {
+        var probe = document.createElement('span');
+        probe.style.color = 'var(' + o.getAttribute('data-color') + ')';
+        o.parentNode.appendChild(probe);
+        var c = getComputedStyle(probe).color;
+        probe.remove();
+        o.textContent = c.replace(/(\d\.\d{2})\d+/g, '$1');
+      });
+    }
+    readColors();
+    document.addEventListener('jx:theme', function () { setTimeout(readColors, 50); });
+
+    /* 调色旋钮 */
+    var inputs = document.querySelectorAll('.knobs input');
+    inputs.forEach(function (input) {
+      input.addEventListener('input', function () {
+        root.style.setProperty(input.dataset.var, input.value);
+        document.getElementById('o-' + input.dataset.var.slice(2)).textContent = input.value;
+        readColors();
+      });
+    });
+    document.getElementById('knob-reset').addEventListener('click', function () {
+      setTimeout(function () {
+        inputs.forEach(function (input) {
+          root.style.removeProperty(input.dataset.var);
+          document.getElementById('o-' + input.dataset.var.slice(2)).textContent = input.value;
+        });
+        readColors();
+      });
+    });
+
+    /* 保存按钮：加载态 → 完成 */
+    var save = document.getElementById('save-btn');
+    save.addEventListener('click', function () {
+      if (save.getAttribute('aria-busy') === 'true') return;
+      save.style.width = save.offsetWidth + 'px';
+      save.setAttribute('aria-busy', 'true');
+      setTimeout(function () {
+        save.removeAttribute('aria-busy');
+        save.textContent = '已保存';
+        setTimeout(function () { save.textContent = '保存修改'; save.style.width = ''; }, 1600);
+      }, 1200);
+    });
+
+    /* 开关 */
+    var sw = document.getElementById('sw');
+    sw.addEventListener('click', function () { sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')); });
+
+    /* 邮箱：离开时校验 */
+    var email = document.getElementById('email');
+    var hint = document.getElementById('email-hint');
+    email.addEventListener('blur', function () {
+      var v = email.value.trim();
+      var bad = v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+      email.setAttribute('aria-invalid', String(!!bad));
+      hint.classList.toggle('is-error', !!bad);
+      hint.textContent = bad ? (v.indexOf('@') < 0 ? '邮箱里少了 @，例如 name@studio.cn' : '@ 后面要有域名，例如 studio.cn') : '只用来发周报，不会给第三方。';
+    });
+
+    /* 缓动赛跑 */
+    var lab = document.getElementById('ease-lab');
+    document.getElementById('ease-play').addEventListener('click', function () { lab.classList.toggle('is-on'); });
+
+    /* 重播拆字 */
+    var quote = document.getElementById('quote');
+    document.getElementById('replay').addEventListener('click', function () {
+      quote.classList.remove('is-in');
+      void quote.offsetWidth;
+      requestAnimationFrame(function () { quote.classList.add('is-in'); });
+    });
+  });
+</script>
+</body>
+</html>
