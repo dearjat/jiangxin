@@ -21,7 +21,7 @@ An Agent Skill that teaches an AI coding agent to design web pages like an award
 
 ```bash
 # DeepSeek Harness (scans ~/.dsh/skills and ~/.agents/skills, reloads automatically)
-git clone https://github.com/zhangzimocao/jiangxin.git ~/.dsh/skills/jiangxin
+git clone https://github.com/dearjat/jiangxin.git ~/.dsh/skills/jiangxin
 # or
 sh install.sh            # macOS / Linux
 .\install.ps1            # Windows

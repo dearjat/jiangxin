@@ -47,11 +47,11 @@ DeepSeek Harness 会自动扫描 `~/.dsh/skills/` 和 `~/.agents/skills/`，**�
 
 Windows（PowerShell）：
 ```powershell
-git clone https://github.com/zhangzimocao/jiangxin.git "$HOME\.dsh\skills\jiangxin"
+git clone https://github.com/dearjat/jiangxin.git "$HOME\.dsh\skills\jiangxin"
 ```
 macOS / Linux：
 ```bash
-git clone https://github.com/zhangzimocao/jiangxin.git ~/.dsh/skills/jiangxin
+git clone https://github.com/dearjat/jiangxin.git ~/.dsh/skills/jiangxin
 ```
 
 **方式二：安装脚本**（只复制运行需要的文件）
